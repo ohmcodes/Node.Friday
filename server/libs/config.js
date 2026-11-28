@@ -30,6 +30,7 @@ export const config = {
   },
   twilio: { sid: e.TWILIO_SID || '', token: e.TWILIO_TOKEN || '', from: e.TWILIO_FROM || '' },
   anthropicKey: e.ANTHROPIC_API_KEY || '',
+  anthropicBaseUrl: (e.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, ''),
   anthropicModel: e.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
   outboxDir: e.OUTBOX_DIR || path.join(ROOT, 'data', 'outbox'),
   requireEmailVerify: (e.REQUIRE_EMAIL_VERIFY || 'false') === 'true',

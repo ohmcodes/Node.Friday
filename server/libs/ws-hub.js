@@ -81,7 +81,7 @@ export function attachWs(server) {
   bus.on('event', (e) => {
     if (e.noWs) return;
     const msg = { t: 'event', type: e.type, data: e.data, changes: e.changes, userId: e.userId, projectId: e.projectId, at: e.at };
-    if (e.type === 'notification.created') {
+    if (e.type === 'notification.created' || e.type.startsWith('ui.')) {
       for (const c of clients) if (c.user.id === e.userId) send(c, msg);
     } else if (e.room) broadcast(e.room, msg, e.exceptWs);
     else if (e.workspaceId) broadcast(`ws:${e.workspaceId}`, msg);
