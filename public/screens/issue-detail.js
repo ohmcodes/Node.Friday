@@ -74,6 +74,6 @@ export async function openIssue(id, { onChange } = {}) {
           sel('Difficulty', DIFFICULTIES.map((d) => [d, d || '—']), i.difficulty, 'difficulty'), num('Story points', i.points, 'points'), num('Estimate (h)', i.estimate_h, 'estimate_h'),
           date('Start', i.start_date, 'start_date'), date('Due', i.due_date, 'due_date'), field('Labels', labels),
           field(`Time spent: ${i.spent_h || 0}h`, h('div', { class: 'row' }, timeH, h('button', { class: 'btn sm', onclick: async () => { if (!timeH.value) return; try { await api.post(`/api/issues/${i.id}/time`, { hours: Number(timeH.value) }); toast('Time logged'); close(); openIssue(i.id, { onChange }); } catch (e) { toast(e.message, 'error'); } } }, 'Log'))),
-          h('div', { class: 'small muted' }, `Created by ${memberName(i.created_by) || '—'} · ${ago(i.created_at)}`), h('h3', null, 'Activity'), act))));
+          h('div', { class: 'small muted' }, `Created by ${memberName(i.created_by) || '—'} · ${ago(i.created_at)}`), h('h3', null, 'Activity'), act)));
   }, { wide: true, onClose: () => { if (location.hash.startsWith('#/issue/') || location.hash.startsWith('#/key/')) location.hash = `#/project/${proj.id}`; } });
 }
