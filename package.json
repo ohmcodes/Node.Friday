@@ -1,0 +1,22 @@
+{
+  "name": "friday",
+  "version": "0.1.0",
+  "description": "Friday - work OS for game studios and web teams (tasks, boards, flowcharts, storyboards, chat) with Claude built in.",
+  "type": "module",
+  "main": "desktop/main.js",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "mcp": "node mcp/index.js",
+    "desktop": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16",
+    "ws": "^8.18.0"
+  }
+}
