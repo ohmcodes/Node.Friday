@@ -5,18 +5,73 @@
   "type": "module",
   "main": "desktop/main.js",
   "private": true,
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
     "mcp": "node mcp/index.js",
     "desktop": "electron .",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
   },
   "dependencies": {
     "express": "^4.21.2",
     "nodemailer": "^6.9.16",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.ohmcodes.friday",
+    "productName": "Friday",
+    "copyright": "ohmcodes",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**",
+      "server/**",
+      "server.js",
+      "public/**",
+      "mcp/**",
+      "package.json",
+      "!**/*.test.js"
+    ],
+    "extraResources": [
+      {
+        "from": "mcp",
+        "to": "mcp"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Friday-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "protocols": [
+      {
+        "name": "Friday",
+        "schemes": [
+          "friday"
+        ]
+      }
+    ]
   }
 }

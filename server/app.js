@@ -8,6 +8,7 @@ import { openDb } from './libs/db.js';
 import { attachUser } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import { wireAutomations, wireWebhooks } from './functions/automations.js';
+import { startScheduler } from './functions/scheduler.js';
 
 /** Build the express app (exported separately so tests can run without listening). */
 export async function createApp() {
@@ -17,7 +18,7 @@ export async function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '10mb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
@@ -58,6 +59,7 @@ export async function start() {
     if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
   }
   await new Promise((r) => server.listen(config.port, r));
+  startScheduler();
   console.log(`Friday running on ${config.baseUrl}`);
   return server;
 }

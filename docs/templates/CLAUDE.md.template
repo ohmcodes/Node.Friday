@@ -1,0 +1,15 @@
+# Project instructions (Friday-enabled)
+
+This project tracks work in **Friday** (MCP server `friday`). Project key: `GAME` (replace), project id: `<paste id>`.
+
+## Workflow
+- Before starting, find the task: `friday_search` / `friday_get_issue GAME-12`. If none exists, `friday_create_issue` first.
+- Move the task with `friday_update_issue` (`status: greybox|production|polish|qa|shipped` for game projects).
+- Mention task keys in branch names, commits and PRs: `GAME-12: fix boss phase 2 softlock`.
+- After a build/test run, call `friday_report_build` (status passed/failed, version, platform).
+- Found a bug while working? `friday_create_issue` with `kind: "bug"`, steps to reproduce, and severity.
+- After creating something the user should see, call `friday_open_in_app`.
+
+## Conventions
+- Difficulty uses XS/S/M/L/XL; story points follow Fibonacci.
+- Keep descriptions in Markdown; `@handle` mentions notify people.

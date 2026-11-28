@@ -147,7 +147,10 @@ function wireRealtime() {
     if (m.t !== 'event') return;
     if (m.type === 'ui.navigate') { if (m.data.message) toast(m.data.message); location.hash = m.data.url.replace(/^\/#/, '#'); }
     else if (m.type === 'ui.toast') toast(m.data.message, m.data.level === 'error' ? 'error' : 'info');
-    else if (m.type === 'notification.created') { toast(`🔔 ${m.data.title}`); refreshBadges(); }
+    else if (m.type === 'notification.created') {
+      toast(`🔔 ${m.data.title}`); refreshBadges();
+      if (window.fridayDesktop && !document.hasFocus()) window.fridayDesktop.notify(m.data.title, m.data.body, m.data.url); // native OS toast in the desktop app
+    }
     else if (m.type === 'message.created') refreshBadges();
     window.dispatchEvent(new CustomEvent('friday:event', { detail: m }));
   });

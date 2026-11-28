@@ -1,0 +1,21 @@
+# Friday server. Uses Node's built-in SQLite (node:sqlite), so there are no native modules to compile.
+FROM node:24-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+# Desktop-only tooling (electron, electron-builder) is a devDependency and is skipped.
+RUN npm ci --omit=dev
+
+FROM node:24-alpine
+ENV NODE_ENV=production PORT=3000 DB_PATH=/data/friday.db UPLOAD_DIR=/data/uploads OUTBOX_DIR=/data/outbox
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json server.js ./
+COPY server ./server
+COPY public ./public
+COPY mcp ./mcp
+RUN mkdir -p /data && chown -R node:node /data /app
+USER node
+VOLUME ["/data"]
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+CMD ["node", "server.js"]

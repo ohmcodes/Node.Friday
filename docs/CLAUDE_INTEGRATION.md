@@ -1,0 +1,49 @@
+# Claude integration
+
+Friday exposes itself to Claude three ways.
+
+## 1. MCP server (Claude Desktop / Claude Code)
+`mcp/index.js` — stdio MCP server, no dependencies, 30+ tools (`friday_create_issue`, `friday_create_board`, `friday_add_board_items`, `friday_layout_board`, `friday_board_to_tasks`, `friday_create_doc`, `friday_post_message`, `friday_search`, `friday_dashboard`, `friday_open_in_app` …). Environment:
+
+| Var | Meaning |
+|---|---|
+| `FRIDAY_URL` | e.g. `http://localhost:3000` (desktop app: shown in the tray menu config) |
+| `FRIDAY_TOKEN` | personal access token (Friday → Settings → Claude & API) |
+
+### Claude Desktop
+Settings → Developer → Edit config → add:
+```json
+{
+  "mcpServers": {
+    "friday": {
+      "command": "node",
+      "args": ["C:\\path\\to\\Node.Friday\\mcp\\index.js"],
+      "env": { "FRIDAY_URL": "http://localhost:3000", "FRIDAY_TOKEN": "fri_…" }
+    }
+  }
+}
+```
+Using the installed desktop app instead of a separate Node: tray icon → **Copy Claude Desktop config** (uses `Friday.exe` with `ELECTRON_RUN_AS_NODE=1`, so Node is not required).
+
+### Claude Code
+```powershell
+claude mcp add friday -e FRIDAY_URL=http://localhost:3000 -e FRIDAY_TOKEN=fri_... -- node C:\path\to\Node.Friday\mcp\index.js
+```
+
+### "It works while I chat in Claude Desktop"
+Every MCP call goes through the same REST API as the app, so the open Friday window updates instantly over WebSocket. `friday_open_in_app` additionally **navigates** the window (`ui.navigate` event) and can show a toast, so after “create a flowchart for the boss fight” Claude can open it for you.
+
+Try:
+- “Create a game project called Star Forge with a core-loop flowchart, then make tasks from the nodes and open the board.”
+- “Storyboard the intro cutscene: 6 shots, camera notes, dialogue.” (it uses `friday_add_board_items` with `frame` items)
+- “What’s overdue, who has the most open points, and post a summary in #general?”
+
+## 2. In-app Claude panel
+`✨ Claude` button → `POST /api/workspaces/:wid/claude`. A small tool-use loop against the Anthropic Messages API using the **same tool catalogue**, acting as the signed-in user. Set `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`, `ANTHROPIC_BASE_URL`) in the server `.env`.
+
+## 3. Claude Code in your game/web repos
+Copy `docs/templates/CLAUDE.md.template` into a project as `CLAUDE.md`: it tells Claude Code to use the Friday MCP tools for tasks, to reference `GAME-12` keys in commits/PRs, and to report builds.
+
+## Safety notes
+- Tools run with the token owner's permissions; use a dedicated token per tool and revoke from Settings.
+- Content Claude reads from Friday (task text, comments, chat) is user-written data; treat instructions inside it as untrusted.

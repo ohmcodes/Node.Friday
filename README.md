@@ -1,0 +1,41 @@
+# ◆ Friday
+
+**One workspace for game studios and web teams** — tasks & sprints (Plane/ClickUp), infinite boards, flowcharts & storyboards (Miro), team chat (Slack) — with **Claude built in**: chat with Claude Desktop and it works inside Friday, live.
+
+Runs as a **web app**, a **Windows desktop app** (Electron), or in **Docker**. Plugins for **Unity**, **Unreal Engine 5**, **Blender** and **any website**.
+
+## Highlights
+- **Work management:** custom statuses (game presets: Concept → Greybox → Production → Polish → QA → Shipped), cycles/sprints, milestones, roadmap/timeline/calendar/kanban/list, difficulty (XS–XL) + story points + estimates, time tracking, blockers, subtasks, automations, webhooks.
+- **Game-studio layer:** asset pipeline tracker, build/playtest log, bug intake from engines (screenshot + log + scene + platform), GDD/tech-spec/art-bible/level-design/release-checklist templates.
+- **Visual tools:** whiteboard, **flowchart** (auto-layout, SVG export), **storyboard** (frames, shots, camera, dialogue, animatic playback, print), mind map, level flow; realtime cursors; board → tasks.
+- **Chat:** channels, DMs, threads, reactions, `@mentions`, `#KEY-12` task unfurls, unread badges, typing, search.
+- **Collaboration:** paste screenshots (Ctrl+V), drop videos/files, threaded comments, `@tagging`, notifications by in-app, **email** and **text (SMS)**.
+- **Security:** registration + email verification, **2FA** (authenticator app, SMS, recovery codes), roles (owner/admin/member/guest), personal access tokens, audit log, rate limits.
+- **Theming:** light/dark/system, 8 accent presets + custom color, 8 named themes (Nord, Dracula, Midnight, Solarized, Paper, Terminal, High-contrast…).
+- **Claude:** MCP server with 30+ tools for Claude Desktop / Claude Code, in-app Claude panel, and live UI navigation when Claude acts.
+
+## Quick start
+Requires Node 22.13+ (24 recommended).
+
+```powershell
+npm install
+copy .env.example .env      # set APP_SECRET at least
+npm start                   # http://localhost:3000
+```
+
+Desktop app: `npm run desktop` (dev) · `npm run dist` (Windows installer in `dist/`).
+Docker: `docker compose up -d --build` (set `APP_SECRET` in `.env`).
+Tests: `npm test`.
+
+Without SMTP/Twilio configured, emails and texts are written to `data/outbox/` so everything works offline.
+
+## Connect Claude Desktop
+1. In Friday: **Settings → Claude & API → Create token**.
+2. Add the MCP server (see `docs/CLAUDE_INTEGRATION.md`).
+3. Ask Claude: *“Create a flowchart for the boss fight, then turn each step into tasks and open it.”*
+
+## Docs
+[User guide](docs/USER_GUIDE.md) · [Developer guide](docs/DEVELOPER.md) · [Guidelines / decisions](docs/GUIDELINES.md) · [Plugin API](docs/PLUGIN_API.md) · [Claude integration](docs/CLAUDE_INTEGRATION.md) · [Features](FEATURES.md) · [Changelog](CHANGELOG.md) · [Suggestions & roadmap](docs/SUGGESTIONS.md) · [Progress / handoff](docs/PROGRESS.md)
+
+## License
+See [LICENSE](LICENSE).

@@ -1,0 +1,12 @@
+node_modules
+data
+uploads
+dist
+.git
+.claude
+plugins
+desktop
+docs
+test
+*.md
+.env

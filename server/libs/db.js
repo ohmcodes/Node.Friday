@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS webhooks(id TEXT PRIMARY KEY, workspace_id TEXT, url 
 CREATE TABLE IF NOT EXISTS automations(id TEXT PRIMARY KEY, project_id TEXT, name TEXT, trigger TEXT, conditions TEXT DEFAULT '{}', actions TEXT DEFAULT '[]', active INTEGER DEFAULT 1, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, project_id TEXT, name TEXT, kind TEXT, stage TEXT, owner_id TEXT, path TEXT, meta TEXT DEFAULT '{}', created_at INTEGER, updated_at INTEGER);
 CREATE TABLE IF NOT EXISTS builds(id TEXT PRIMARY KEY, project_id TEXT, version TEXT, platform TEXT, engine TEXT, status TEXT, notes TEXT DEFAULT '', report TEXT DEFAULT '{}', created_by TEXT, created_at INTEGER);
+CREATE TABLE IF NOT EXISTS scheduled_flags(key TEXT PRIMARY KEY, at INTEGER);
 CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY, workspace_id TEXT, user_id TEXT, action TEXT, detail TEXT, ip TEXT, created_at INTEGER);
 `;
 
