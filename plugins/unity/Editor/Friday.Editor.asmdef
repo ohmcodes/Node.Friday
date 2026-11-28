@@ -1,0 +1,8 @@
+{
+  "name": "Friday.Editor",
+  "rootNamespace": "Friday.Editor",
+  "references": ["Friday.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "autoReferenced": true
+}

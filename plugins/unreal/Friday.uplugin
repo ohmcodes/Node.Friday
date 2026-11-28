@@ -1,0 +1,15 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Friday",
+  "Description": "Report bugs (screenshot + log), create tasks and post build results to Friday from Unreal Engine 5. Blueprint-callable and console commands.",
+  "Category": "Project Management",
+  "CreatedBy": "ohmcodes",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [
+    { "Name": "Friday", "Type": "Runtime", "LoadingPhase": "Default" }
+  ]
+}
