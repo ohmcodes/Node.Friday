@@ -19,7 +19,7 @@ test/                     node:test suites (real HTTP/WS, in-memory DB)
 ```powershell
 npm start            # server on :3000 (reads .env)
 npm run dev          # restart on change
-npm test             # all suites (~60 tests)
+npm test             # all suites (~76 tests)
 npm run desktop      # Electron dev
 npm run dist:dir     # unpacked Windows app in dist/win-unpacked
 npm run dist         # NSIS installer

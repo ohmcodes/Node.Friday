@@ -27,7 +27,6 @@ r.post('/comments', (req, res) => {
   const { entityType, entityId, body, parentId } = req.body || {};
   const ent = TYPES.includes(entityType) && accessEntity(req.user, entityType, entityId);
   if (!ent) return res.status(404).json({ error: 'Not found' });
-  if (getMembership(req.user.id, ent.workspaceId).role === 'guest' && false) return res.status(403).json({ error: 'forbidden' });
   if (!body || !String(body).trim()) return res.status(400).json({ error: 'Body required' });
   if (parentId) {
     const par = get('SELECT * FROM comments WHERE id=? AND entity_type=? AND entity_id=?', parentId, entityType, entityId);
@@ -41,7 +40,7 @@ r.post('/comments', (req, res) => {
     notify(o, { type: 'comment', title: `${req.user.name} commented on ${ent.title}`, body: String(body).slice(0, 200), url: ent.url, workspaceId: ent.workspaceId, actorId: req.user.id });
   if (entityType === 'issue') logActivity({ workspaceId: ent.workspaceId, projectId: ent.projectId, entityType, entityId, userId: req.user.id, action: 'commented', detail: { comment: id } });
   const comment = { ...get('SELECT * FROM comments WHERE id=?', id), author_name: req.user.name };
-  publish({ type: 'comment.created', workspaceId: ent.workspaceId, projectId: ent.projectId, userId: req.user.id, data: comment });
+  publish({ type: 'comment.created', workspaceId: ent.workspaceId, projectId: ent.projectId, userId: req.user.id, ...(ent.channelId ? { room: `channel:${ent.channelId}` } : {}), data: comment });
   res.status(201).json({ comment });
 });
 function ownComment(req, res) {
@@ -52,7 +51,9 @@ function ownComment(req, res) {
 }
 r.patch('/comments/:id', (req, res) => {
   const x = ownComment(req, res); if (!x) return;
-  if (req.body?.resolved !== undefined) { run('UPDATE comments SET resolved=? WHERE id=?', req.body.resolved ? 1 : 0, x.c.id); }
+  if (req.body?.resolved !== undefined) {
+    if (getMembership(req.user.id, x.ent.workspaceId).role === 'guest') return res.status(403).json({ error: 'Guests cannot resolve comments' });
+    run('UPDATE comments SET resolved=? WHERE id=?', req.body.resolved ? 1 : 0, x.c.id); }
   if (req.body?.body !== undefined) {
     if (x.c.user_id !== req.user.id) return res.status(403).json({ error: 'Only the author can edit' });
     run('UPDATE comments SET body=?, edited_at=? WHERE id=?', String(req.body.body), now(), x.c.id);
@@ -95,6 +96,7 @@ r.post('/attachments', express.raw({ type: () => true, limit: `${config.maxUploa
   const { entityType, entityId } = req.query;
   const ent = TYPES.includes(entityType) && accessEntity(req.user, entityType, entityId);
   if (!ent) return res.status(404).json({ error: 'Not found' });
+  if (getMembership(req.user.id, ent.workspaceId).role === 'guest') return res.status(403).json({ error: 'Guests cannot upload files' });
   const buf = req.body;
   if (!Buffer.isBuffer(buf) || !buf.length) return res.status(400).json({ error: 'Empty upload' });
   const mime = String(req.headers['content-type'] || 'application/octet-stream').split(';')[0].trim().toLowerCase();

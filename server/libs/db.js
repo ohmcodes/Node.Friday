@@ -12,7 +12,7 @@ const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users(
   id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, pass_hash TEXT NOT NULL,
   email_verified INTEGER DEFAULT 0, totp_secret TEXT, totp_enabled INTEGER DEFAULT 0, recovery TEXT DEFAULT '[]',
-  phone TEXT, phone_verified INTEGER DEFAULT 0, sms_2fa INTEGER DEFAULT 0, avatar TEXT,
+  phone TEXT, phone_verified INTEGER DEFAULT 0, sms_2fa INTEGER DEFAULT 0, avatar TEXT, sv INTEGER DEFAULT 0,
   prefs TEXT DEFAULT '{}', created_at INTEGER);
 CREATE TABLE IF NOT EXISTS pending(token TEXT PRIMARY KEY, kind TEXT, user_id TEXT, data TEXT, expires INTEGER);
 CREATE TABLE IF NOT EXISTS api_tokens(id TEXT PRIMARY KEY, user_id TEXT, name TEXT, hash TEXT UNIQUE, created_at INTEGER, last_used INTEGER);
@@ -63,6 +63,9 @@ export function openDb(file = config.dbPath) {
   db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
   db.exec(SCHEMA);
+  // lightweight migrations for databases created before a column existed
+  const have = (t, c) => db.prepare(`PRAGMA table_info(${t})`).all().some((x) => x.name === c);
+  if (!have('users', 'sv')) db.exec('ALTER TABLE users ADD COLUMN sv INTEGER DEFAULT 0');
   return db;
 }
 export function closeDb() {

@@ -7,7 +7,8 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireWorkspace, requireProject } from '../functions/access.js';
 import { createWorkspace, addMember, audit } from '../functions/workspaces.js';
 import { notify, esc } from '../functions/notify.js';
-import { STATUS_PRESETS } from '../functions/presets.js';
+import { publish } from '../libs/events.js';
+import { STATUS_PRESETS, CATEGORIES } from '../functions/presets.js';
 
 const r = Router();
 r.use(requireAuth);
@@ -82,6 +83,8 @@ r.delete('/workspaces/:wid/members/:uid', requireWorkspace('member'), (req, res)
   if (!target) return res.status(404).json({ error: 'Member not found' });
   if (target.role === 'owner') return res.status(403).json({ error: 'The owner cannot be removed' });
   run('DELETE FROM members WHERE workspace_id=? AND user_id=?', req.workspaceId, req.params.uid);
+  run('DELETE FROM channel_members WHERE user_id=? AND channel_id IN (SELECT id FROM channels WHERE workspace_id=?)', req.params.uid, req.workspaceId);
+  publish({ type: 'member.removed', userId: req.params.uid, workspaceId: req.workspaceId, noWs: true });
   audit(req.workspaceId, req.user.id, 'member.remove', { user: req.params.uid }, req.ip);
   res.json({ ok: true });
 });
@@ -90,6 +93,7 @@ r.get('/workspaces/:wid/audit', requireWorkspace('admin'), (req, res) => {
 });
 
 // ---- projects ----
+const validStatuses = (s) => Array.isArray(s) && s.length > 0 && s.length <= 30 && s.every((x) => x && /^[\w-]{1,32}$/.test(x.id) && typeof x.name === 'string' && x.name && CATEGORIES.includes(x.category)) && new Set(s.map((x) => x.id)).size === s.length;
 const PROJECT_COLS = (p) => ({ ...p, statuses: json(p.statuses, []) });
 r.get('/workspaces/:wid/projects', requireWorkspace(), (req, res) => {
   res.json({ projects: all('SELECT * FROM projects WHERE workspace_id=? AND archived=0 ORDER BY created_at', req.workspaceId).map(PROJECT_COLS) });
@@ -101,6 +105,7 @@ r.post('/workspaces/:wid/projects', requireWorkspace('member'), (req, res) => {
   let k = key, n = 1;
   while (get('SELECT 1 FROM projects WHERE workspace_id=? AND key=?', req.workspaceId, k)) k = key.slice(0, 4) + ++n;
   const statuses = req.body.statuses || STATUS_PRESETS[type] || STATUS_PRESETS.web;
+  if (!validStatuses(statuses)) return res.status(400).json({ error: 'statuses must be a non-empty list of {id,name,category}' });
   const id = uid();
   run('INSERT INTO projects(id,workspace_id,name,key,type,description,statuses,created_at) VALUES(?,?,?,?,?,?,?,?)',
     id, req.workspaceId, String(name).trim().slice(0, 80), k, type, description, JSON.stringify(statuses), now());
@@ -112,6 +117,7 @@ r.post('/workspaces/:wid/projects', requireWorkspace('member'), (req, res) => {
 r.get('/projects/:pid', requireProject(), (req, res) => res.json({ project: PROJECT_COLS(req.project), role: req.role }));
 r.patch('/projects/:pid', requireProject('admin'), (req, res) => {
   const p = req.project, b = req.body || {};
+  if (b.statuses !== undefined && !validStatuses(b.statuses)) return res.status(400).json({ error: 'statuses must be a non-empty list of {id,name,category}' });
   run('UPDATE projects SET name=?, description=?, statuses=?, archived=? WHERE id=?',
     b.name ?? p.name, b.description ?? p.description, b.statuses ? JSON.stringify(b.statuses) : p.statuses, b.archived ? 1 : p.archived, p.id);
   res.json({ project: PROJECT_COLS(get('SELECT * FROM projects WHERE id=?', p.id)) });

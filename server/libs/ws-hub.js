@@ -34,6 +34,8 @@ export function attachWs(server) {
   const wss = new WebSocketServer({ noServer: true });
   server.on('upgrade', (req, socket, head) => {
     if (!req.url.startsWith('/ws')) return socket.destroy();
+    // Reject cross-origin browser upgrades (cookies would otherwise ride along). Non-browser clients send no Origin.
+    try { if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); return socket.destroy(); } } catch { return socket.destroy(); }
     const url = new URL(req.url, 'http://x');
     if (url.searchParams.get('token')) req.headers.authorization = `Bearer ${url.searchParams.get('token')}`;
     const user = resolveUser(req);
@@ -76,6 +78,9 @@ export function attachWs(server) {
       for (const room of c.rooms) if (room.startsWith('board:') || room.startsWith('channel:')) broadcast(room, { t: 'presence', room, users: roomUsers(room) });
     });
   });
+
+  // A removed member's open sockets are closed so they reconnect with only the rooms they may still join.
+  bus.on('member.removed', (e) => { for (const c of clients) if (c.user.id === e.userId) c.ws.close(4001, 'membership changed'); });
 
   // Fan out domain events.
   bus.on('event', (e) => {

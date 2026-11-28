@@ -28,6 +28,8 @@ function validate(project, f, partial = false) {
     const m = get('SELECT 1 FROM members WHERE workspace_id=? AND user_id=?', project.workspace_id, f.assignee_id);
     if (!m) throw new ValidationError('Assignee is not a workspace member');
   }
+  if (f.cycle_id && !get('SELECT 1 FROM cycles WHERE id=? AND project_id=?', f.cycle_id, project.id)) throw new ValidationError('Invalid cycle');
+  if (f.milestone_id && !get('SELECT 1 FROM milestones WHERE id=? AND project_id=?', f.milestone_id, project.id)) throw new ValidationError('Invalid milestone');
   if (f.parent_id) {
     const par = get('SELECT project_id FROM issues WHERE id=?', f.parent_id);
     if (!par || par.project_id !== project.id) throw new ValidationError('Invalid parent');

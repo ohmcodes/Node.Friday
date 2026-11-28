@@ -85,7 +85,9 @@ r.post('/issues/:id/links', loadIssue, guestBlock, (req, res) => {
 r.delete('/links/:id', (req, res) => {
   const l = get('SELECT * FROM links WHERE id=?', req.params.id);
   const i = l && get('SELECT p.workspace_id w FROM issues i JOIN projects p ON p.id=i.project_id WHERE i.id=?', l.from_id);
-  if (!i || !getMembership(req.user.id, i.w)) return res.status(404).json({ error: 'Not found' });
+  const lm = i && getMembership(req.user.id, i.w);
+  if (!lm) return res.status(404).json({ error: 'Not found' });
+  if (lm.role === 'guest') return res.status(403).json({ error: 'Guests are read-only' });
   run('DELETE FROM links WHERE id=?', l.id);
   res.json({ ok: true });
 });

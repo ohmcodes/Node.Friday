@@ -17,7 +17,7 @@ export async function createApp() {
   wireWebhooks();
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', process.env.TRUST_PROXY ? (Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY) : false); // enable only behind a real reverse proxy
   app.use(express.json({ limit: '10mb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');

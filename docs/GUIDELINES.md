@@ -47,3 +47,13 @@ Add to this file whenever a non-obvious decision is made. Newest at the bottom o
 
 ## Git
 - Commit author `ohmcodes`; trailer `Co-Authored-By: Mark-Oasan`. Commit/push per green milestone. The repo has `credential.https://github.com.username=ohmcodes` so the credential manager does not prompt for an account.
+
+## Security review round 1 (independent Opus review, all findings fixed + regression-tested in `test/security.test.js`)
+- **Markdown XSS:** generated `<a>/<img>/<video>` HTML is stashed behind placeholders so later regex passes cannot re-parse attributes. Never run regex replacements over already-generated HTML.
+- **SVG export:** all numeric item fields go through `num()`; the export is served with `Content-Security-Policy: sandbox`.
+- **Entity access:** `accessEntity` (functions/entities.js) now enforces channel membership for private channels/DMs, so comments/reactions/attachments on messages cannot leak. Any new polymorphic entity must enforce its *own* visibility there, not just workspace membership.
+- **Cross-project ids** (`cycle_id`, `milestone_id`, asset `owner_id`) are validated against the project/workspace. Do this for every new foreign-key-like field taken from a request.
+- **Webhooks:** `libs/netguard.js` blocks private/loopback/link-local targets at creation and at every delivery (DNS rebinding), redirects are not followed. `ALLOW_PRIVATE_WEBHOOKS=true` opts out for trusted self-hosted setups.
+- **Sessions** carry a version (`users.sv`) bumped on password change/reset, 2FA disable and `logout-all`.
+- **Brute force:** per-account lockout on login (10/10min) and 2FA (5/10min) in addition to the per-IP limiter; `trust proxy` is off unless `TRUST_PROXY` is set. SMS codes use `crypto.randomInt`.
+- **Known remaining:** registration still reveals whether an email exists (409). Fixing it requires an email-only "check your inbox" flow; deliberately deferred.

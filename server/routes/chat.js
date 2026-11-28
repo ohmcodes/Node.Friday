@@ -73,6 +73,7 @@ r.post('/workspaces/:wid/dm', requireWorkspace(), (req, res) => {
 
 r.post('/channels/:id/join', loadChannel, (req, res) => {
   if (req.channel.kind !== 'public') return res.status(403).json({ error: 'Private channel' });
+  if (req.role === 'guest') return res.status(403).json({ error: 'Guests must be added to channels' });
   run('INSERT OR IGNORE INTO channel_members(channel_id,user_id,last_read) VALUES(?,?,?)', req.channel.id, req.user.id, now());
   res.json({ ok: true });
 });
@@ -93,7 +94,7 @@ r.get('/channels/:id/messages', loadChannel, (req, res) => {
   const before = Number(req.query.before) || Date.now() + 1;
   const thread = req.query.thread;
   const rows = thread
-    ? all('SELECT m.*, u.name author_name FROM messages m JOIN users u ON u.id=m.user_id WHERE m.thread_id=? AND m.created_at<? ORDER BY m.created_at DESC LIMIT ?', thread, before, limit)
+    ? all('SELECT m.*, u.name author_name FROM messages m JOIN users u ON u.id=m.user_id WHERE m.thread_id=? AND m.channel_id=? AND m.created_at<? ORDER BY m.created_at DESC LIMIT ?', thread, req.channel.id, before, limit)
     : all('SELECT m.*, u.name author_name, (SELECT COUNT(*) FROM messages t WHERE t.thread_id=m.id AND t.deleted=0) replies FROM messages m JOIN users u ON u.id=m.user_id WHERE m.channel_id=? AND m.thread_id IS NULL AND m.created_at<? ORDER BY m.created_at DESC LIMIT ?', req.channel.id, before, limit);
   res.json({ messages: rows.reverse().map((m) => ser(m, req.channel.workspace_id)), channel: req.channel });
 });
@@ -148,7 +149,7 @@ r.delete('/messages/:id', (req, res) => {
 });
 
 r.post('/channels/:id/read', loadChannel, (req, res) => {
-  run('INSERT OR IGNORE INTO channel_members(channel_id,user_id,last_read) VALUES(?,?,0)', req.channel.id, req.user.id);
+  if (req.role !== 'guest' || req.isChannelMember) run('INSERT OR IGNORE INTO channel_members(channel_id,user_id,last_read) VALUES(?,?,0)', req.channel.id, req.user.id);
   run('UPDATE channel_members SET last_read=? WHERE channel_id=? AND user_id=?', now(), req.channel.id, req.user.id);
   res.json({ ok: true });
 });

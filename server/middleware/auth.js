@@ -33,7 +33,8 @@ export function resolveUser(req) {
   }
   const tok = parseCookies(req.headers.cookie)[COOKIE];
   const p = verifyToken(tok);
-  return p && p.k === 'session' ? get('SELECT * FROM users WHERE id=?', p.uid) : null;
+  const u = p && p.k === 'session' ? get('SELECT * FROM users WHERE id=?', p.uid) : null;
+  return u && (p.sv || 0) === (u.sv || 0) ? u : null; // session version is bumped on password change/reset, 2FA change, logout-all
 }
 
 export function attachUser(req, _res, next) {

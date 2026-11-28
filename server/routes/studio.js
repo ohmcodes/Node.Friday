@@ -6,6 +6,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { requireWorkspace, requireProject, getMembership } from '../functions/access.js';
 import { createIssue, categoryOf, listIssues } from '../functions/issues.js';
 import { notify } from '../functions/notify.js';
+import { assertPublicUrl } from '../libs/netguard.js';
 
 const r = Router();
 r.use(requireAuth);
@@ -26,6 +27,7 @@ r.post('/projects/:pid/assets', requireProject(), noGuest, (req, res) => {
   const { name, kind = 'prop', stage = 'concept', owner_id = null, path = '', meta = {} } = req.body || {};
   if (!name) return res.status(400).json({ error: 'Name required' });
   if (!ASSET_KINDS.includes(kind) || !ASSET_STAGES.includes(stage)) return res.status(400).json({ error: 'Invalid kind or stage' });
+  if (owner_id && !getMembership(owner_id, req.workspaceId)) return res.status(400).json({ error: 'Owner is not a workspace member' });
   const id = uid(), t = now();
   run('INSERT INTO assets(id,project_id,name,kind,stage,owner_id,path,meta,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)', id, req.project.id, name, kind, stage, owner_id, path, JSON.stringify(meta), t, t);
   publish({ type: 'asset.created', workspaceId: req.workspaceId, projectId: req.project.id, userId: req.user.id, data: { id, name, stage } });
@@ -38,6 +40,7 @@ r.patch('/assets/:id', (req, res) => {
   if (!m || m.role === 'guest') return res.status(a ? 403 : 404).json({ error: a ? 'Guests are read-only' : 'Asset not found' });
   const b = req.body || {};
   if (b.stage && !ASSET_STAGES.includes(b.stage)) return res.status(400).json({ error: 'Invalid stage' });
+  if (b.owner_id && !getMembership(b.owner_id, p.workspace_id)) return res.status(400).json({ error: 'Owner is not a workspace member' });
   const meta = { ...json(a.meta, {}), ...(b.meta || {}) };
   run('UPDATE assets SET name=?,kind=?,stage=?,owner_id=?,path=?,meta=?,updated_at=? WHERE id=?', b.name ?? a.name, b.kind ?? a.kind, b.stage ?? a.stage, b.owner_id === undefined ? a.owner_id : b.owner_id, b.path ?? a.path, JSON.stringify(meta), now(), a.id);
   if (b.stage && b.stage !== a.stage) {
@@ -177,9 +180,8 @@ r.delete('/automations/:id', (req, res) => {
 
 // ---------- webhooks ----------
 r.get('/workspaces/:wid/webhooks', requireWorkspace('admin'), (req, res) => res.json({ webhooks: all('SELECT id,url,events,active,created_at FROM webhooks WHERE workspace_id=?', req.workspaceId) }));
-r.post('/workspaces/:wid/webhooks', requireWorkspace('admin'), (req, res) => {
-  let u; try { u = new URL(req.body?.url); } catch { return res.status(400).json({ error: 'Valid url required' }); }
-  if (!['http:', 'https:'].includes(u.protocol)) return res.status(400).json({ error: 'http(s) only' });
+r.post('/workspaces/:wid/webhooks', requireWorkspace('admin'), async (req, res) => {
+  let u; try { u = await assertPublicUrl(req.body?.url); } catch (e) { return res.status(400).json({ error: e instanceof TypeError ? 'Valid url required' : e.message }); }
   const id = uid(), secret = crypto.randomBytes(20).toString('hex');
   run('INSERT INTO webhooks(id,workspace_id,url,events,secret,created_at) VALUES(?,?,?,?,?,?)', id, req.workspaceId, u.href, req.body?.events || '*', secret, now());
   res.status(201).json({ id, secret, note: 'Verify deliveries with HMAC-SHA256 of the raw body in X-Friday-Signature.' });

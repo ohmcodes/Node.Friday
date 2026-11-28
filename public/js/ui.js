@@ -42,11 +42,14 @@ const safeUrl = (u) => (/^(https?:\/\/|\/api\/attachments\/|\/#\/|mailto:)/i.tes
 export function md(src = '') {
   const blocks = [];
   let s = escHtml(src).replace(/```([\s\S]*?)```/g, (_m, c) => { blocks.push(`<pre><code>${c.replace(/^\w*\n/, '')}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`; });
+  // Generated tags are stashed behind placeholders so later regex passes can never re-parse (and break out of) their attributes.
+  const stash = (html) => { blocks.push(html); return `\u0000${blocks.length - 1}\u0000`; };
+  const attr = (v) => escHtml(v.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt, url) => {
-    const u = safeUrl(url.replace(/&amp;/g, '&'));
-    return /\.(mp4|webm|mov)(\?|$)/i.test(alt + url) || /^video:/i.test(alt) ? `<video src="${u}" controls preload="metadata"></video>` : `<img alt="${alt}" src="${u}">`;
+    const u = attr(safeUrl(url.replace(/&amp;/g, '&')));
+    return stash(/\.(mp4|webm|mov)(\?|$)/i.test(alt + url) || /^video:/i.test(alt) ? `<video src="${u}" controls preload="metadata"></video>` : `<img alt="${attr(alt).replace(/\u0000/g, '')}" src="${u}">`);
   });
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, t, url) => `<a href="${safeUrl(url.replace(/&amp;/g, '&'))}" target="_blank" rel="noopener noreferrer">${t}</a>`);
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, t, url) => stash(`<a href="${attr(safeUrl(url.replace(/&amp;/g, '&')))}" target="_blank" rel="noopener noreferrer">${t}</a>`));
   s = s.replace(/^(#{1,4}) (.*)$/gm, (_m, h1, t) => `<h${h1.length + 1}>${t}</h${h1.length + 1}>`);
   s = s.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
   s = s.replace(/^\s*- \[( |x)\] (.*)$/gm, (_m, c, t) => `<div>${c === 'x' ? '☑' : '☐'} ${t}</div>`);

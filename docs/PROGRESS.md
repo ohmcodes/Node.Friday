@@ -2,7 +2,7 @@
 
 Read this first after any interruption (usage limit, reboot). Everything below is committed to `origin/main`.
 
-## Status: M1–M9 first pass complete — 63 automated tests passing (`npm test`)
+## Status: M1–M9 first pass complete — 76 automated tests passing (`npm test`)
 
 | Milestone | State |
 |---|---|
@@ -19,7 +19,7 @@ Read this first after any interruption (usage limit, reboot). Everything below i
 ## How to verify quickly
 ```powershell
 npm install
-npm test                          # 63 tests
+npm test                          # 76 tests
 npm start                         # http://localhost:3000  (register, then explore)
 npm run desktop                   # Electron
 npm run dist                      # installer in dist/ (unsigned)

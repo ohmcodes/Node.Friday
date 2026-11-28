@@ -14,6 +14,7 @@ if (fs.existsSync(envFile)) {
 }
 
 const e = process.env;
+if (e.NODE_ENV === 'production' && !e.APP_SECRET) throw new Error('APP_SECRET must be set in production (long random string)');
 export const config = {
   port: Number(e.PORT || 3000),
   baseUrl: e.BASE_URL || `http://localhost:${e.PORT || 3000}`,

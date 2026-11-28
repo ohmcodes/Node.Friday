@@ -21,8 +21,8 @@ export function resolveEntity(type, id) {
       return it && { workspaceId: it.workspace_id, projectId: it.project_id, title: it.name, owners: [it.created_by], url: `/#/board/${it.id}` };
     }
     case 'message': {
-      const m = get('SELECT m.id,c.workspace_id,c.project_id,c.id cid FROM messages m JOIN channels c ON c.id=m.channel_id WHERE m.id=?', id);
-      return m && { workspaceId: m.workspace_id, projectId: m.project_id, title: 'message', owners: [], url: `/#/chat/${m.cid}` };
+      const m = get('SELECT m.id,c.workspace_id,c.project_id,c.id cid,c.kind ckind FROM messages m JOIN channels c ON c.id=m.channel_id WHERE m.id=?', id);
+      return m && { workspaceId: m.workspace_id, projectId: m.project_id, title: 'message', owners: [], channelId: m.cid, channelKind: m.ckind, url: `/#/chat/${m.cid}` };
     }
     case 'asset': {
       const a = get('SELECT a.*,p.workspace_id wid FROM assets a JOIN projects p ON p.id=a.project_id WHERE a.id=?', id);
@@ -36,5 +36,7 @@ export function resolveEntity(type, id) {
 export function accessEntity(user, type, id) {
   const e = resolveEntity(type, id);
   if (!e || !getMembership(user.id, e.workspaceId)) return null;
+  // private channels and DMs: only channel members may touch their messages (comments, reactions, attachments)
+  if (e.channelId && e.channelKind !== 'public' && !get('SELECT 1 FROM channel_members WHERE channel_id=? AND user_id=?', e.channelId, user.id)) return null;
   return e;
 }

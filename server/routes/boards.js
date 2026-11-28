@@ -64,6 +64,7 @@ r.delete('/boards/:id', loadBoard, (req, res) => {
   res.json({ ok: true });
 });
 r.post('/boards/:id/duplicate', loadBoard, (req, res) => {
+  if (req.role === 'guest') return res.status(403).json({ error: 'Guests are read-only' });
   const id = uid(), t = now();
   run('INSERT INTO boards(id,workspace_id,project_id,kind,name,meta,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)', id, req.board.workspace_id, req.board.project_id, req.board.kind, `${req.board.name} (copy)`, req.board.meta, req.user.id, t, t);
   const map = new Map(); const src = all('SELECT * FROM board_items WHERE board_id=?', req.board.id);
@@ -101,7 +102,7 @@ r.post('/boards/:id/layout', loadBoard, (req, res) => {
 
 // ---- export ----
 r.get('/boards/:id/export.svg', loadBoard, (req, res) => {
-  res.setHeader('Content-Type', 'image/svg+xml'); res.send(renderSvg(itemsOf(req.board.id), { title: req.board.name }));
+  res.setHeader('Content-Type', 'image/svg+xml'); res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox"); res.send(renderSvg(itemsOf(req.board.id), { title: req.board.name }));
 });
 r.get('/boards/:id/export.json', loadBoard, (req, res) => res.json({ board: ser(req.board), items: itemsOf(req.board.id) }));
 r.get('/boards/:id/export.html', loadBoard, (req, res) => {

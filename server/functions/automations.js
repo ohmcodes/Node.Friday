@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { get, all, run, json } from '../libs/db.js';
 import { bus } from '../libs/events.js';
 import { updateIssue, logActivity } from './issues.js';
+import { assertPublicUrl } from '../libs/netguard.js';
 
 /**
  * Automation rules: { trigger: 'issue.created'|'issue.updated'|'status_changed',
@@ -69,7 +70,8 @@ export function wireWebhooks() {
       if (!evs.includes('*') && !evs.includes(evt.type) && !evs.some((e) => e.endsWith('.*') && evt.type.startsWith(e.slice(0, -1)))) continue;
       const body = JSON.stringify({ type: evt.type, at: evt.at, workspaceId: evt.workspaceId, projectId: evt.projectId, data: evt.data });
       const sig = crypto.createHmac('sha256', h.secret || '').update(body).digest('hex');
-      fetch(h.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Friday-Event': evt.type, 'X-Friday-Signature': `sha256=${sig}` }, body, signal: AbortSignal.timeout(5000) })
+      assertPublicUrl(h.url)
+        .then(() => fetch(h.url, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json', 'X-Friday-Event': evt.type, 'X-Friday-Signature': `sha256=${sig}` }, body, signal: AbortSignal.timeout(5000) }))
         .catch((e) => console.error('[webhook]', h.url, e.message));
     }
   });

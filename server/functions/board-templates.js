@@ -32,11 +32,13 @@ export const BOARD_TEMPLATES = {
   retro: () => ['Went well', 'To improve', 'Action items'].map((t, i) => ({ id: `col${i}`, kind: 'text', data: { x: i * 320, y: 0, text: t, size: 22 } })),
 };
 
-const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Coerce to a finite number so stored item fields can never inject markup into generated SVG. */
+const num = (v, d = 0) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : d);
 
 /** Render a board to a standalone SVG (flowchart / whiteboard / storyboard). */
 export function renderSvg(items, { title = '' } = {}) {
-  const box = (d) => ({ x: d.x || 0, y: d.y || 0, w: d.w || 160, h: d.h || 70 });
+  const box = (d) => ({ x: num(d.x), y: num(d.y), w: num(d.w, 160) || 160, h: num(d.h, 70) || 70 });
   const byId = new Map(items.map((i) => [i.id, i]));
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const i of items) {
@@ -73,9 +75,9 @@ export function renderSvg(items, { title = '' } = {}) {
         `<text x="${x + 8}" y="${y + 18}" fill="#a78bfa" font-size="13" font-weight="700">${esc(`${i.index || ''}. ${i.title || ''}`)}</text>`,
         `<text x="${x + 8}" y="${y + b.h - 10}" fill="#8b90a5" font-size="11">${esc([i.shot, i.camera, i.duration ? i.duration + 's' : ''].filter(Boolean).join(' · '))}</text>`);
     } else if (i.kind === 'text') {
-      parts.push(`<text x="${x}" y="${y + (i.size || 16)}" fill="#e6e8ef" font-size="${i.size || 16}" font-family="Segoe UI,Arial">${esc(i.text || '')}</text>`);
+      parts.push(`<text x="${x}" y="${y + num(i.size, 16)}" fill="#e6e8ef" font-size="${num(i.size, 16)}" font-family="Segoe UI,Arial">${esc(i.text || '')}</text>`);
     } else if (i.kind === 'draw' && Array.isArray(i.points)) {
-      parts.push(`<polyline fill="none" stroke="${esc(i.color || '#fff')}" stroke-width="${Number(i.width) || 3}" points="${i.points.map((p) => `${p[0] + ox},${p[1] + oy}`).join(' ')}"/>`);
+      parts.push(`<polyline fill="none" stroke="${esc(i.color || '#fff')}" stroke-width="${Number(i.width) || 3}" points="${i.points.slice(0, 5000).map((p) => `${num(p?.[0]) + ox},${num(p?.[1]) + oy}`).join(' ')}"/>`);
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>${esc(title)}</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b90a5"/></marker></defs><rect width="100%" height="100%" fill="#12141c"/>${parts.join('')}</svg>`;

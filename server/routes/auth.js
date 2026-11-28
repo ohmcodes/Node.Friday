@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import crypto from 'node:crypto';
 import { get, all, run, uid, now, json } from '../libs/db.js';
 import {
   hashPassword, verifyPassword, signToken, verifyToken, randomToken, sha256, newTotpSecret, verifyTotp,
@@ -13,10 +14,19 @@ import { getNotifyPrefs, esc } from '../functions/notify.js';
 
 const r = Router();
 const limiter = rateLimit({ windowMs: 60000, max: 15 });
+/** Per-key failure lock (account level, independent of IP, so X-Forwarded-For tricks do not help). */
+const failures = new Map();
+const locked = (key, max = 5, windowMs = 10 * 60000) => { const t = Date.now(); const arr = (failures.get(key) || []).filter((x) => t - x < windowMs); failures.set(key, arr); return arr.length >= max; };
+const failed = (key) => { const arr = failures.get(key) || []; arr.push(Date.now()); failures.set(key, arr); };
+const code6 = () => String(crypto.randomInt(100000, 1000000));
+const revokeSessions = (userId) => run('UPDATE users SET sv=COALESCE(sv,0)+1 WHERE id=?', userId);
+const DUMMY_HASH = hashPassword('dummy-password-for-timing');
+const str = (v) => (typeof v === 'string' ? v : '');
 const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e || '');
 
 function setSession(res, userId) {
-  const tok = signToken({ k: 'session', uid: userId });
+  const sv = get('SELECT sv FROM users WHERE id=?', userId)?.sv || 0;
+  const tok = signToken({ k: 'session', uid: userId, sv });
   res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(tok)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 14}`);
 }
 function makePending(kind, userId, data = {}, ttlMs = 1000 * 60 * 60 * 24) {
@@ -43,17 +53,18 @@ r.post('/register', limiter, async (req, res) => {
   const { email, name, password, workspaceName, inviteToken } = req.body || {};
   if (!emailOk(email)) return res.status(400).json({ error: 'Valid email required' });
   if (!name || String(name).trim().length < 1) return res.status(400).json({ error: 'Name required' });
-  if (!password || String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
   const lower = email.toLowerCase().trim();
   if (get('SELECT 1 FROM users WHERE email=?', lower)) return res.status(409).json({ error: 'Email already registered' });
   const id = uid();
   run('INSERT INTO users(id,email,name,pass_hash,created_at) VALUES(?,?,?,?,?)', id, lower, String(name).trim(), hashPassword(password), now());
   let ws = null;
   const inv = inviteToken && get('SELECT * FROM invites WHERE token=? AND accepted=0', inviteToken);
+  if (inv && inv.email.toLowerCase() !== lower) { run('DELETE FROM users WHERE id=?', id); return res.status(403).json({ error: 'This invitation was sent to a different email' }); }
   if (inv) {
     addMember(inv.workspace_id, id, inv.role);
     run('UPDATE invites SET accepted=1 WHERE token=?', inviteToken);
-    if (inv.email.toLowerCase() === lower) run('UPDATE users SET email_verified=1 WHERE id=?', id); // invite proves inbox access
+    run('UPDATE users SET email_verified=1 WHERE id=?', id); // invite proves inbox access
     ws = get('SELECT * FROM workspaces WHERE id=?', inv.workspace_id);
   } else {
     ws = createWorkspace(id, (workspaceName || `${String(name).trim()}'s Studio`).slice(0, 80));
@@ -81,8 +92,11 @@ r.post('/resend-verification', limiter, requireAuth, async (req, res) => {
 // ---------- login (+2FA) ----------
 r.post('/login', limiter, async (req, res) => {
   const { email, password } = req.body || {};
-  const user = get('SELECT * FROM users WHERE email=?', String(email || '').toLowerCase().trim());
-  if (!user || !verifyPassword(String(password || ''), user.pass_hash)) return res.status(401).json({ error: 'Invalid email or password' });
+  const lk = 'login:' + str(email).toLowerCase().trim();
+  if (locked(lk, 10)) return res.status(429).json({ error: 'Too many attempts, try again later' });
+  const user = get('SELECT * FROM users WHERE email=?', str(email).toLowerCase().trim());
+  const okPw = verifyPassword(str(password), user ? user.pass_hash : DUMMY_HASH); // always hash: no timing oracle for unknown emails
+  if (!user || !okPw) { failed(lk); return res.status(401).json({ error: 'Invalid email or password' }); }
   if (config.requireEmailVerify && !user.email_verified) return res.status(403).json({ error: 'Please verify your email first' });
   const methods = [];
   if (user.totp_enabled) methods.push('totp', 'recovery');
@@ -96,7 +110,9 @@ r.post('/login/sms-code', limiter, async (req, res) => {
   const p = verifyToken(req.body?.challenge);
   const user = p && p.k === '2fa' && get('SELECT * FROM users WHERE id=?', p.uid);
   if (!user || !user.sms_2fa || !user.phone_verified) return res.status(400).json({ error: 'Invalid challenge' });
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = code6();
+  if (locked('smssend:' + user.id, 5)) return res.status(429).json({ error: 'Too many codes requested' });
+  failed('smssend:' + user.id);
   makePendingCode(user.id, code);
   await sendSms(user.phone, `Your Friday login code is ${code}`);
   res.json({ ok: true });
@@ -111,6 +127,7 @@ r.post('/login/2fa', limiter, (req, res) => {
   const p = verifyToken(challenge);
   const user = p && p.k === '2fa' && get('SELECT * FROM users WHERE id=?', p.uid);
   if (!user) return res.status(400).json({ error: 'Challenge expired, log in again' });
+  if (locked('2fa:' + user.id)) return res.status(429).json({ error: 'Too many wrong codes. Wait 10 minutes and log in again.' });
   let ok = false;
   if (recoveryCode) {
     const codes = json(user.recovery, []);
@@ -120,7 +137,8 @@ r.post('/login/2fa', limiter, (req, res) => {
     if (user.totp_enabled && verifyTotp(user.totp_secret, code)) ok = true;
     else if (takeSmsCode(user.id, String(code))) ok = true;
   }
-  if (!ok) return res.status(401).json({ error: 'Invalid code' });
+  if (!ok) { failed('2fa:' + user.id); return res.status(401).json({ error: 'Invalid code' }); }
+  failures.delete('2fa:' + user.id);
   setSession(res, user.id);
   res.json({ user: publicUser(user) });
 });
@@ -132,6 +150,12 @@ function takeSmsCode(userId, code) {
 }
 
 r.post('/logout', (_req, res) => {
+  res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+  res.json({ ok: true });
+});
+
+r.post('/logout-all', requireAuth, (req, res) => {
+  revokeSessions(req.user.id);
   res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
   res.json({ ok: true });
 });
@@ -148,10 +172,11 @@ r.post('/forgot', limiter, async (req, res) => {
 });
 r.post('/reset', limiter, (req, res) => {
   const { token, password } = req.body || {};
-  if (!password || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
   const p = takePending(token, 'reset');
   if (!p) return res.status(400).json({ error: 'Invalid or expired token' });
   run('UPDATE users SET pass_hash=? WHERE id=?', hashPassword(password), p.user_id);
+  revokeSessions(p.user_id);
   res.json({ ok: true });
 });
 
@@ -177,15 +202,16 @@ r.patch('/me', requireAuth, (req, res) => {
 r.post('/password', requireAuth, (req, res) => {
   const { current, password } = req.body || {};
   if (!verifyPassword(String(current || ''), req.user.pass_hash)) return res.status(401).json({ error: 'Current password is incorrect' });
-  if (!password || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
   run('UPDATE users SET pass_hash=? WHERE id=?', hashPassword(password), req.user.id);
+  revokeSessions(req.user.id); setSession(res, req.user.id); // sign out other devices, keep this one
   res.json({ ok: true });
 });
 
 // ---------- phone verification (SMS) ----------
 r.post('/phone/send', limiter, requireAuth, async (req, res) => {
   if (!req.user.phone) return res.status(400).json({ error: 'Set a phone number first' });
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = code6();
   run("DELETE FROM pending WHERE kind='phone' AND user_id=?", req.user.id);
   run('INSERT INTO pending(token,kind,user_id,data,expires) VALUES(?,?,?,?,?)', sha256(req.user.id + code), 'phone', req.user.id, '{}', now() + 10 * 60000);
   await sendSms(req.user.phone, `Friday verification code: ${code}`);
@@ -222,6 +248,7 @@ r.post('/2fa/enable', requireAuth, (req, res) => {
 r.post('/2fa/disable', requireAuth, (req, res) => {
   if (!verifyPassword(String(req.body?.password || ''), req.user.pass_hash)) return res.status(401).json({ error: 'Password incorrect' });
   run("UPDATE users SET totp_enabled=0, totp_secret=NULL, recovery='[]' WHERE id=?", req.user.id);
+  revokeSessions(req.user.id); setSession(res, req.user.id);
   res.json({ ok: true });
 });
 
