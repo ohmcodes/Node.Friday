@@ -7,10 +7,13 @@ import { ROOT, config } from './libs/config.js';
 import { openDb } from './libs/db.js';
 import { attachUser } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
+import { wireAutomations, wireWebhooks } from './functions/automations.js';
 
 /** Build the express app (exported separately so tests can run without listening). */
 export async function createApp() {
   openDb();
+  wireAutomations();
+  wireWebhooks();
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
