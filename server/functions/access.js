@@ -11,7 +11,7 @@ export function hasRole(userId, workspaceId, min = 'member') {
 }
 
 /** Express middleware: :wid must be a workspace the user belongs to with at least `min` role. */
-export function requireWorkspace(min = 'member') {
+export function requireWorkspace(min = 'guest') {
   return (req, res, next) => {
     const wid = req.params.wid || req.body?.workspaceId || req.query.workspaceId;
     const m = wid && getMembership(req.user.id, wid);
@@ -23,7 +23,7 @@ export function requireWorkspace(min = 'member') {
 }
 
 /** Load project by :pid and verify membership. Sets req.project/req.workspaceId/req.role. */
-export function requireProject(min = 'member') {
+export function requireProject(min = 'guest') {
   return (req, res, next) => {
     const p = get('SELECT * FROM projects WHERE id=?', req.params.pid);
     const m = p && getMembership(req.user.id, p.workspace_id);
