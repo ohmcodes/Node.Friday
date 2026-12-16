@@ -1,4 +1,4 @@
-// Behaviour for /welcome. The page reads fine without any of it.
+// Behaviour for the landing page. The page reads fine without any of it.
 import { md } from './ui.js';
 import { api } from './api.js';
 import { applyTheme } from './theme.js';

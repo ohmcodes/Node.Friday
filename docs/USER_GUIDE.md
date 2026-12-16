@@ -77,4 +77,4 @@ Desktop: tray icon > **Server…** to use a hosted Friday or this computer. Andr
 start; change it from the back button on the first screen. The Android app has no push notifications.
 
 ## Landing page and contact form
-Open `/welcome` to read about Friday, see what changed, create an account or send a message with the contact form. The ◐ button switches light and dark, and the app uses the same choice.
+Open the site address to read about Friday, see what changed, create an account or send a message with the contact form. The app itself is at `/portal`. The ◐ button switches light and dark, and the app uses the same choice.

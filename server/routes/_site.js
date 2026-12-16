@@ -1,4 +1,4 @@
-// Public endpoints behind the landing page (/welcome): the changelog and the contact form.
+// Public endpoints behind the landing page: the changelog and the contact form.
 // The file name starts with _ so it is mounted before routers that require a signed-in user.
 import { Router } from 'express';
 import fs from 'node:fs';

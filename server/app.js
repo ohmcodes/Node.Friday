@@ -47,6 +47,9 @@ export async function createApp() {
 
   claudeRoutes(app);
   shareRoutes(app);
+  // "/" is the landing page and /portal the app (served by the catch-all below); /admin is public/admin.html.
+  app.get('/', (_req, res) => res.sendFile(path.join(ROOT, 'public', 'welcome.html')));
+  app.get('/welcome', (_req, res) => res.redirect('/'));
   app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
   app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
 

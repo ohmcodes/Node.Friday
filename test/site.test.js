@@ -15,9 +15,12 @@ const msg = { name: 'Pat', email: 'pat@example.org', topic: 'bug', message: 'The
 
 test('landing page and changelog are public', async () => {
   const c = ctx.client();
-  const page = await c.get('/welcome');
+  const page = await c.get('/');
   assert.equal(page.status, 200);
   assert.match(page.data, /id="contact-form"/);
+  assert.match((await c.get('/portal')).data, /id="app"/);
+  assert.match((await c.get('/admin')).data, /admin\.js/);
+  assert.match((await c.get('/welcome')).data, /id="contact-form"/); // old address redirects to /
   const log = await c.get('/api/changelog');
   assert.equal(log.status, 200);
   assert.match(log.data.markdown, /# Changelog/);

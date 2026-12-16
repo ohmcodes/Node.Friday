@@ -54,7 +54,7 @@ async function detail(id) {
   });
   mount(root,
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => run(() => home()) }, '← Users'), h('h1', { class: 'grow' }, u.name, ' ', h('span', { class: 'muted small' }, u.email)),
-      h('button', { class: 'btn', title: 'Read-only, 15 minutes, opens a new tab', onclick: () => run(async () => { await call('POST', `/users/${id}/view-as`); window.open('/#/', '_blank'); }) }, '👁 View as'),
+      h('button', { class: 'btn', title: 'Read-only, 15 minutes, opens a new tab', onclick: () => run(async () => { await call('POST', `/users/${id}/view-as`); window.open('/portal#/', '_blank'); }) }, '👁 View as'),
       h('button', { class: 'btn', onclick: ban }, u.banned_at ? 'Unban' : 'Ban'), h('button', { class: 'btn danger', onclick: remove }, 'Delete')),
     h('p', { class: 'muted' }, `Joined ${when(u.created_at)} · last seen ${when(u.last_seen)} from ${u.last_ip || '?'} · ${u.email_verified ? 'verified' : 'unverified'}${u.banned_at ? ` · BANNED: ${u.ban_reason || 'no reason'}` : ''}`),
     ...section('Uploads', ['File', 'Type', 'Size', 'When', ''], d.uploads.map((f) => [fileLink(f), f.mime, mb(f.size), when(f.created_at), h('button', { class: 'btn sm danger', onclick: () => run(async () => { if (!confirm(`Delete ${f.filename} for good?`)) return; await call('DELETE', `/attachments/${f.id}`); await detail(id); }) }, 'Delete')])),

@@ -159,6 +159,13 @@ function openPalette() {
 }
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.user) { e.preventDefault(); openPalette(); } });
 
+// In-app links are written as /#/…; follow them here instead of reloading through the landing page.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href^="/#/"]');
+  if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); location.hash = a.getAttribute('href').slice(1);
+});
+
 // ---------- realtime: toasts, live navigation, badges ----------
 function wireRealtime() {
   connectWs();
@@ -181,8 +188,6 @@ window.addEventListener('hashchange', () => $('.side')?.classList.remove('open')
 (async function boot() {
   await loadSession();
   if (state.user) { applyTheme(state.user.prefs?.theme || {}); wireRealtime(); }
-  // A signed-out visitor to the bare address gets the landing page; the desktop and Android apps go straight to sign-in.
-  if (!location.hash && !state.user && location.pathname === '/' && !/Electron|; wv\)/.test(navigator.userAgent)) return location.replace('/welcome');
   if (!location.hash) location.hash = state.user ? '#/' : '#/login';
   route();
 })();

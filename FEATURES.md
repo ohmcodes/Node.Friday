@@ -70,7 +70,7 @@ Legend: ✅ done & tested · 🧪 written, not runnable on the dev machine · �
 - ✅ Board undo/redo, Shift+drag multi-select, move / duplicate / delete together
 
 ## Landing page
-- ✅ `/welcome`: about, features, security, live changelog, FAQ, privacy, terms; light/dark; works on phones
+- ✅ `/` (app at `/portal`, console at `/admin`): about, features, security, live changelog, FAQ, privacy, terms; light/dark; works on phones
 - ✅ Contact form, mailed to `CONTACT_EMAIL` (rate limited, honeypot, optional CAPTCHA)
 
 ## Theming

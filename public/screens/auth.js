@@ -3,7 +3,7 @@ import { api } from '../js/api.js';
 import { state } from '../js/state.js';
 
 const done = () => { location.hash = '#/'; location.reload(); };
-const shell = (title, ...kids) => h('div', { class: 'auth' }, h('div', { class: 'card col', style: { gap: '12px' } }, h('h1', null, '◆ Friday'), h('div', { class: 'muted' }, title), ...kids, h('a', { class: 'small muted', href: '/welcome' }, '← About Friday')));
+const shell = (title, ...kids) => h('div', { class: 'auth' }, h('div', { class: 'card col', style: { gap: '12px' } }, h('h1', null, '◆ Friday'), h('div', { class: 'muted' }, title), ...kids, /Electron|; wv\)/.test(navigator.userAgent) ? null : h('a', { class: 'small muted', href: '/' }, '← About Friday')));
 
 /** Cloudflare Turnstile widget, only when the server has keys for it. */
 function captcha(sitekey) {

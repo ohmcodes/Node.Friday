@@ -20,7 +20,7 @@ Requires Node 22.13+ (24 recommended).
 ```powershell
 npm install
 copy .env.example .env      # set APP_SECRET at least
-npm start                   # http://localhost:3023
+npm start                   # http://localhost:3023 (app: /portal)
 ```
 
 Desktop app: `npm run desktop` (dev) · `npm run dist` (Windows installer in `dist/`).
@@ -30,7 +30,7 @@ Tests: `npm test`.
 Without SMTP/Twilio configured, emails and texts are written to `data/outbox/` so everything works offline.
 
 ## Landing page
-`/welcome` is the public page, with links to create an account or sign in. Signed-out visitors to `/` land there (the desktop and Android apps go straight to sign-in). Set `CONTACT_EMAIL` in `.env` to choose where the contact form is delivered.
+`/` is the public page, `/portal` is the app and `/admin` is the maintainer console. Old `/#/…` links and the desktop and Android apps are passed on to `/portal`. Set `CONTACT_EMAIL` in `.env` to choose where the contact form is delivered.
 
 ## Connect Claude Desktop
 1. In Friday: **Settings → Claude & API → Create token**.

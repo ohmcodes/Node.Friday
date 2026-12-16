@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/landing.css">
   <script>
+    // Links such as /#/verify/… and the desktop and Android apps still open "/": hand them to the app.
+    if (location.hash.indexOf('#/') === 0 || /Electron|; wv\)/.test(navigator.userAgent)) location.replace('/portal' + location.hash);
+  </script>
+  <script>
     // Same saved light/dark choice as the app, applied before first paint.
     try {
       var t = JSON.parse(localStorage.getItem('friday.theme') || '{}');
@@ -32,8 +36,8 @@
       </nav>
       <div class="actions">
         <button id="mode" class="icon-btn" type="button" aria-label="Switch between light and dark">◐</button>
-        <a class="link signin" href="/#/login">Sign in</a>
-        <a class="btn solid sm" href="/#/register" data-signup>Create account</a>
+        <a class="link signin" href="/portal#/login">Sign in</a>
+        <a class="btn solid sm" href="/portal#/register" data-signup>Create account</a>
         <button id="burger" class="icon-btn" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false">☰</button>
       </div>
     </div>
@@ -46,7 +50,7 @@
         <h1>Plan, sketch, talk and ship <span class="grad">in one place</span></h1>
         <p class="lead">Friday brings tasks, infinite boards, storyboards and team chat together, with Claude working inside your workspace.</p>
         <div class="cta">
-          <a class="btn solid" href="/#/register" data-signup>Create your account</a>
+          <a class="btn solid" href="/portal#/register" data-signup>Create your account</a>
           <a class="btn ghost" href="#features">See what it does</a>
         </div>
         <p class="note" id="signup-note" hidden></p>
@@ -194,7 +198,7 @@
     <section class="band">
       <div class="wrap">
         <h2>Ready when your team is</h2>
-        <a class="btn solid" href="/#/register" data-signup>Create your account</a>
+        <a class="btn solid" href="/portal#/register" data-signup>Create your account</a>
       </div>
     </section>
   </main>
@@ -205,7 +209,7 @@
         <div class="brand"><span class="mark" aria-hidden="true">◆</span> Friday</div>
         <p>One workspace for game studios and web teams.</p>
       </div>
-      <div><h4>Product</h4><a href="#features">Features</a><a href="#changelog">Changelog</a><a href="/#/register" data-signup>Create account</a><a href="/#/login">Sign in</a></div>
+      <div><h4>Product</h4><a href="#features">Features</a><a href="#changelog">Changelog</a><a href="/portal#/register" data-signup>Create account</a><a href="/portal#/login">Sign in</a></div>
       <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="https://github.com/ohmcodes/Node.Friday" rel="noopener" target="_blank">GitHub</a><a href="https://github.com/ohmcodes/Node.Friday/blob/main/docs/USER_GUIDE.md" rel="noopener" target="_blank">User guide</a></div>
       <div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact us</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
     </div>

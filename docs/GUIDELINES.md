@@ -87,7 +87,8 @@ Add to this file whenever a non-obvious decision is made. Newest at the bottom o
 - Shared boards are rendered to an image on the server, so a visitor gets no API access and no app code. Only board
   uploads are inlined; `share_token` is stripped from every other board response.
 - The Android app is a WebView on purpose: one code base. It has no push; that would need Firebase and a server sender.
-- The landing page is a static file at `/welcome`, not a server-rendered `/`, because app links (`/#/verify/…`, `/#/invite/…`) live at `/`
-  and the desktop and Android apps open the server root. The redirect is in the client and skips both apps.
+- `/` is the landing page and `/portal` the app. Mailed and stored links stay in the `/#/…` form: the hash never reaches the
+  server, so the landing page forwards it (and the desktop and Android apps, which open the root) to `/portal`. Installed apps
+  and links already sent keep working. Inside the app a click handler follows such links without a reload.
 - The contact form sends to `CONTACT_EMAIL` and never shows that address. Its mail subject is fixed text because the mail
   template inserts the subject into HTML unescaped.
