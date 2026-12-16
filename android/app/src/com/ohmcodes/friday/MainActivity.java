@@ -23,7 +23,7 @@ import android.widget.Toast;
 
 /** A thin shell around a Friyay server: asks for its address once, then shows the web app. */
 public class MainActivity extends Activity {
-    private static final String DEFAULT_SERVER = "https://friday.ohmcodes.com";
+    private static final String DEFAULT_SERVER = "https://friyay.ohmcodes.com";
     private static final int PICK_FILES = 1;
     private WebView web;
     private String server;
