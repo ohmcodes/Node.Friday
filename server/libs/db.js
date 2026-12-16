@@ -55,6 +55,9 @@ CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, project_id TEXT, name TEX
 CREATE TABLE IF NOT EXISTS builds(id TEXT PRIMARY KEY, project_id TEXT, version TEXT, platform TEXT, engine TEXT, status TEXT, notes TEXT DEFAULT '', report TEXT DEFAULT '{}', created_by TEXT, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS scheduled_flags(key TEXT PRIMARY KEY, at INTEGER);
 CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY, workspace_id TEXT, user_id TEXT, action TEXT, detail TEXT, ip TEXT, created_at INTEGER);
+CREATE TABLE IF NOT EXISTS admin_log(id TEXT PRIMARY KEY, action TEXT, target TEXT, detail TEXT, ip TEXT, created_at INTEGER);
+CREATE TABLE IF NOT EXISTS signups(ip TEXT, at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_signups ON signups(at);
 `;
 
 export function openDb(file = config.dbPath) {
@@ -66,6 +69,14 @@ export function openDb(file = config.dbPath) {
   // lightweight migrations for databases created before a column existed
   const have = (t, c) => db.prepare(`PRAGMA table_info(${t})`).all().some((x) => x.name === c);
   if (!have('users', 'sv')) db.exec('ALTER TABLE users ADD COLUMN sv INTEGER DEFAULT 0');
+  for (const [c, type] of [['last_seen', 'INTEGER'], ['last_ip', 'TEXT'], ['banned_at', 'INTEGER'], ['ban_reason', 'TEXT'], ['claude_key', 'TEXT']])
+    if (!have('users', c)) db.exec(`ALTER TABLE users ADD COLUMN ${c} ${type}`);
+  if (!have('invites', 'shared')) db.exec('ALTER TABLE invites ADD COLUMN shared INTEGER DEFAULT 0');
+  if (!have('projects', 'repo')) db.exec('ALTER TABLE projects ADD COLUMN repo TEXT');
+  for (const c of ['share_token', 'share_mode']) if (!have('boards', c)) db.exec(`ALTER TABLE boards ADD COLUMN ${c} TEXT`);
+  // Discord links belong to one workspace and its bot, and are made only by /friday link.
+  db.exec('CREATE TABLE IF NOT EXISTS discord_accounts(workspace_id TEXT, user_id TEXT, discord_id TEXT, PRIMARY KEY(workspace_id,user_id), UNIQUE(workspace_id,discord_id))');
+  db.exec('CREATE TABLE IF NOT EXISTS discord_links(code_hash TEXT PRIMARY KEY, workspace_id TEXT, user_id TEXT, expires INTEGER)');
   return db;
 }
 export function closeDb() {

@@ -5,7 +5,7 @@ export const state = { user: null, workspaces: [], ws: null, projects: [], membe
 export async function loadSession() {
   try {
     const me = await api.get('/api/auth/me');
-    state.user = me.user; state.workspaces = me.workspaces; state.notificationPrefs = me.notificationPrefs;
+    state.user = me.user; state.viewingAs = me.viewingAs; state.workspaces = me.workspaces; state.notificationPrefs = me.notificationPrefs;
     const saved = localStorage.getItem('friday.ws');
     state.ws = me.workspaces.find((w) => w.id === saved) || me.workspaces[0] || null;
     if (state.ws) await loadWorkspaceData();

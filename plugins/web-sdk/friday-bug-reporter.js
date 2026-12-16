@@ -62,7 +62,7 @@
       if (!title) return;
       var desc = root.prompt('Steps to reproduce / details (optional)') || '';
       b.disabled = true; b.textContent = 'Sending…';
-      report({ title: title, description: desc }).then(function (r) { b.textContent = '✅ Sent ' + r.issue.key; }).catch(function (e) { b.textContent = '❌ ' + e.message; }).then(function () { setTimeout(function () { b.disabled = false; b.textContent = '🐞 Report bug'; }, 3000); });
+      report({ title: title, description: desc }).then(function (r) { b.textContent = '✅ Sent ' + r.issue.key; }).catch(function (e) { b.textContent = '❌ ' + e.message; }).then(function () { setTimeout(function () { b.disabled = false; b.textContent = '🐞 Report bug'; }, 3023); });
     };
     document.body.appendChild(b);
   }

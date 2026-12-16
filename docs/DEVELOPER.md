@@ -17,7 +17,7 @@ test/                     node:test suites (real HTTP/WS, in-memory DB)
 
 ## Run / test
 ```powershell
-npm start            # server on :3000 (reads .env)
+npm start            # server on :3023 (reads .env)
 npm run dev          # restart on change
 npm test             # all suites (~76 tests)
 npm run desktop      # Electron dev
@@ -43,3 +43,8 @@ Schema is created idempotently in `server/libs/db.js`. For a new column on an ex
 
 ## Desktop
 `desktop/main.js` picks a free port, points the server at `%APPDATA%/friday` (DB, uploads, outbox, secret key, optional `.env`), then opens a window on it. Tray menu has “Copy Claude Desktop config”. Deep links: `friday://issue/<id>`.
+
+## Android and desktop builds
+`npm run apk` builds `dist/Friday.apk` with the Android SDK and Android Studio's JDK (no Gradle). It is debug signed; for a
+release set `APK_KEYSTORE` and `APK_KEYSTORE_PASS`, and raise `versionCode` in `android/app/AndroidManifest.xml`.
+`npm run dist` builds the Windows installer.

@@ -8,6 +8,8 @@ import { createIssue, categoryOf, listIssues } from '../functions/issues.js';
 import { notify } from '../functions/notify.js';
 import { assertPublicUrl } from '../libs/netguard.js';
 
+import { scanUpload } from '../functions/scan.js';
+
 const r = Router();
 r.use(requireAuth);
 const noGuest = (req, res, next) => (req.role === 'guest' ? res.status(403).json({ error: 'Guests are read-only' }) : next());
@@ -101,7 +103,7 @@ r.post('/projects/:pid/bug-report', requireProject(), noGuest, async (req, res) 
   if (screenshotBase64) {
     const fs = await import('node:fs'); const path = await import('node:path'); const { config } = await import('../libs/config.js');
     const buf = Buffer.from(String(screenshotBase64).replace(/^data:image\/\w+;base64,/, ''), 'base64');
-    if (buf.length && buf.length < 15 * 1024 * 1024 && buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) {
+    if (buf.length && buf.length < 15 * 1024 * 1024 && buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) && await scanUpload(buf)) {
       const id = uid(), rel = path.join(req.workspaceId, id + '.png');
       fs.mkdirSync(path.dirname(path.join(config.uploadDir, rel)), { recursive: true });
       fs.writeFileSync(path.join(config.uploadDir, rel), buf);

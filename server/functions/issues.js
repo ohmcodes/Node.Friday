@@ -36,7 +36,8 @@ function validate(project, f, partial = false) {
   }
 }
 
-export function createIssue(project, userId, input = {}) {
+/** `quiet` creates without notifying anyone (bulk imports). */
+export function createIssue(project, userId, input = {}, { quiet = false } = {}) {
   const f = { ...input };
   if (f.assignee === undefined && f.assignee_id === undefined) f.assignee_id = null;
   validate(project, f);
@@ -54,6 +55,7 @@ export function createIssue(project, userId, input = {}) {
   const issue = serializeIssue(get('SELECT * FROM issues WHERE id=?', id), project);
   logActivity({ workspaceId: project.workspace_id, projectId: project.id, entityType: 'issue', entityId: id, userId, action: 'created', detail: { title: issue.title } });
   publish({ type: 'issue.created', workspaceId: project.workspace_id, projectId: project.id, userId, data: issue });
+  if (quiet) return issue;
   if (issue.assignee_id) notify(issue.assignee_id, { type: 'assigned', title: `${issue.key}: assigned to you`, body: issue.title, url: `/#/issue/${id}`, workspaceId: project.workspace_id, actorId: userId });
   for (const uidm of resolveMentions(issue.description, project.workspace_id))
     notify(uidm, { type: 'mentioned', title: `${issue.key}: you were mentioned`, body: issue.title, url: `/#/issue/${id}`, workspaceId: project.workspace_id, actorId: userId });

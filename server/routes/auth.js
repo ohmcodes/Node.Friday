@@ -1,3 +1,4 @@
+import { alertMaintainer } from '../functions/discord-admin.js';
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { get, all, run, uid, now, json } from '../libs/db.js';
@@ -8,9 +9,12 @@ import {
 import { sendMail } from '../libs/mailer.js';
 import { sendSms } from '../libs/sms.js';
 import { config } from '../libs/config.js';
-import { COOKIE, publicUser, requireAuth } from '../middleware/auth.js';
+import { COOKIE, VIEWAS_COOKIE, publicUser, requireAuth } from '../middleware/auth.js';
 import { createWorkspace, addMember, audit } from '../functions/workspaces.js';
 import { getNotifyPrefs, esc } from '../functions/notify.js';
+import { checkSignup, recordSignup } from '../functions/signup-limits.js';
+import { captchaSiteKey, checkCaptcha } from '../functions/captcha.js';
+import { publicWorkspace } from '../functions/workspaces.js';
 
 const r = Router();
 const limiter = rateLimit({ windowMs: 60000, max: 15 });
@@ -27,7 +31,8 @@ const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e || '');
 function setSession(res, userId) {
   const sv = get('SELECT sv FROM users WHERE id=?', userId)?.sv || 0;
   const tok = signToken({ k: 'session', uid: userId, sv });
-  res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(tok)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 14}`);
+  const secure = config.baseUrl.startsWith('https://') ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${COOKIE}=${encodeURIComponent(tok)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 14}${secure}`);
 }
 function makePending(kind, userId, data = {}, ttlMs = 1000 * 60 * 60 * 24) {
   const token = randomToken(24);
@@ -44,48 +49,69 @@ function takePending(token, kind) {
 async function sendVerification(user) {
   const token = makePending('verify', user.id);
   const url = `${config.baseUrl}/#/verify/${token}`;
-  await sendMail({ to: user.email, subject: 'Verify your Friday email', html: `<p>Hi ${esc(user.name)}, confirm your email to finish setting up Friday.</p><p><a href="${url}" style="color:#a78bfa">Verify email</a></p>` });
-  return token;
+  const sent = await sendMail({ to: user.email, subject: 'Verify your Friday email', html: `<p>Hi ${esc(user.name)}, confirm your email to finish setting up Friday.</p><p><a href="${url}" style="color:#a78bfa">Verify email</a></p><p>The link is valid for 24 hours.</p>` });
+  // Without SMTP nothing reaches an inbox: print the link so local development is not stuck.
+  if (sent.outbox && !config.smtp.host && !['production', 'test'].includes(process.env.NODE_ENV)) console.log(`[mail] SMTP not configured. Verification link for ${user.email}: ${url}`);
+  return { token, delivered: !!sent.delivered };
+}
+/** At most one verification mail a minute and five a day per account. */
+function resendAllowed(userId) {
+  const times = all("SELECT expires FROM pending WHERE kind='verify' AND user_id=?", userId).map((p) => p.expires - 24 * 3600 * 1000);
+  return times.filter((t) => now() - t < 24 * 3600 * 1000).length < 5 && !times.some((t) => now() - t < 60000);
 }
 
 // ---------- registration ----------
+r.get('/config', (_req, res) => res.json({ registration: config.registration, requireEmailVerify: config.requireEmailVerify, emailConfigured: !!config.smtp.host, captchaSiteKey: captchaSiteKey() }));
+
 r.post('/register', limiter, async (req, res) => {
-  const { email, name, password, workspaceName, inviteToken } = req.body || {};
-  if (!emailOk(email)) return res.status(400).json({ error: 'Valid email required' });
-  if (!name || String(name).trim().length < 1) return res.status(400).json({ error: 'Name required' });
+  const { email, name, password, workspaceName, inviteToken, website } = req.body || {};
+  if (website) return res.status(400).json({ error: 'Registration rejected' }); // honeypot: humans never see this field
+  if (!emailOk(email) || str(email).length > 254) return res.status(400).json({ error: 'Valid email required' });
+  if (!str(name).trim()) return res.status(400).json({ error: 'Name required' });
   if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (password.length > 128) return res.status(400).json({ error: 'Password must be at most 128 characters' });
   const lower = email.toLowerCase().trim();
+  const inv = inviteToken ? get('SELECT * FROM invites WHERE token=? AND accepted=0', str(inviteToken)) : null;
+  if (inv && inv.email.toLowerCase() !== lower) return res.status(403).json({ error: 'This invitation was sent to a different email' });
+  const refused = checkSignup({ email: lower, ip: req.ip, invited: !!inv });
+  if (refused) return res.status(refused.status).json({ error: refused.error });
   if (get('SELECT 1 FROM users WHERE email=?', lower)) return res.status(409).json({ error: 'Email already registered' });
-  const id = uid();
-  run('INSERT INTO users(id,email,name,pass_hash,created_at) VALUES(?,?,?,?,?)', id, lower, String(name).trim(), hashPassword(password), now());
+  const human = await checkCaptcha(req.body?.captcha, req.ip);
+  if (human) return res.status(human.status).json({ error: human.error });
+  if (get('SELECT 1 FROM users WHERE email=?', lower)) return res.status(409).json({ error: 'Email already registered' }); // again: the check above waited
+  const id = uid(), display = name.trim().slice(0, 80);
+  run('INSERT INTO users(id,email,name,pass_hash,created_at) VALUES(?,?,?,?,?)', id, lower, display, hashPassword(password), now());
+  recordSignup(req.ip);
+  alertMaintainer(`New Friday account: ${display} (${lower})`);
   let ws = null;
-  const inv = inviteToken && get('SELECT * FROM invites WHERE token=? AND accepted=0', inviteToken);
-  if (inv && inv.email.toLowerCase() !== lower) { run('DELETE FROM users WHERE id=?', id); return res.status(403).json({ error: 'This invitation was sent to a different email' }); }
   if (inv) {
     addMember(inv.workspace_id, id, inv.role);
-    run('UPDATE invites SET accepted=1 WHERE token=?', inviteToken);
-    run('UPDATE users SET email_verified=1 WHERE id=?', id); // invite proves inbox access
+    run('UPDATE invites SET accepted=1 WHERE token=?', inv.token);
+    // An emailed invite proves inbox access. A link the admin copied by hand does not.
+    if (!inv.shared) run('UPDATE users SET email_verified=1 WHERE id=?', id);
     ws = get('SELECT * FROM workspaces WHERE id=?', inv.workspace_id);
   } else {
-    ws = createWorkspace(id, (workspaceName || `${String(name).trim()}'s Studio`).slice(0, 80));
+    ws = createWorkspace(id, str(workspaceName).trim().slice(0, 80) || `${display}'s Studio`);
   }
   const user = get('SELECT * FROM users WHERE id=?', id);
-  const verifyToken_ = user.email_verified ? null : await sendVerification(user);
-  if (!config.requireEmailVerify || user.email_verified) setSession(res, id);
+  const sent = user.email_verified ? null : await sendVerification(user);
+  const signedIn = !config.requireEmailVerify || !!user.email_verified;
+  if (signedIn) setSession(res, id);
   audit(ws.id, id, 'user.register', {}, req.ip);
-  res.status(201).json({ user: publicUser(user), workspace: ws, verificationSent: !user.email_verified, ...(process.env.NODE_ENV === 'test' ? { _verifyToken: verifyToken_ } : {}) });
+  res.status(201).json({ user: publicUser(user), workspace: publicWorkspace(ws), verificationSent: !user.email_verified, verificationRequired: !signedIn, emailDelivered: !!sent?.delivered, ...(process.env.NODE_ENV === 'test' ? { _verifyToken: sent?.token ?? null } : {}) });
 });
 
 r.post('/verify', (req, res) => {
-  const p = takePending(req.body?.token, 'verify');
-  if (!p) return res.status(400).json({ error: 'Invalid or expired token' });
+  const p = takePending(str(req.body?.token), 'verify');
+  if (!p) return res.status(400).json({ error: 'This link is invalid, already used or expired. Sign in to request a new one.' });
   run('UPDATE users SET email_verified=1 WHERE id=?', p.user_id);
   res.json({ ok: true });
 });
 
-r.post('/resend-verification', limiter, requireAuth, async (req, res) => {
-  if (req.user.email_verified) return res.json({ ok: true });
-  await sendVerification(req.user);
+// Works signed in (Settings) and signed out (login screen, by email). Never reveals whether an email exists.
+r.post('/resend-verification', limiter, async (req, res) => {
+  const user = req.user || get('SELECT * FROM users WHERE email=?', str(req.body?.email).toLowerCase().trim());
+  if (user && !user.email_verified && resendAllowed(user.id)) await sendVerification(user);
   res.json({ ok: true });
 });
 
@@ -97,7 +123,8 @@ r.post('/login', limiter, async (req, res) => {
   const user = get('SELECT * FROM users WHERE email=?', str(email).toLowerCase().trim());
   const okPw = verifyPassword(str(password), user ? user.pass_hash : DUMMY_HASH); // always hash: no timing oracle for unknown emails
   if (!user || !okPw) { failed(lk); return res.status(401).json({ error: 'Invalid email or password' }); }
-  if (config.requireEmailVerify && !user.email_verified) return res.status(403).json({ error: 'Please verify your email first' });
+  if (user.banned_at) return res.status(403).json({ error: 'This account has been suspended' });
+  if (config.requireEmailVerify && !user.email_verified) return res.status(403).json({ error: 'Please verify your email first', code: 'email_unverified' });
   const methods = [];
   if (user.totp_enabled) methods.push('totp', 'recovery');
   if (user.sms_2fa && user.phone_verified) methods.push('sms');
@@ -149,7 +176,9 @@ function takeSmsCode(userId, code) {
   return true;
 }
 
-r.post('/logout', (_req, res) => {
+r.post('/logout', (req, res) => {
+  // Leaving "view as" must not sign the maintainer out of their own account.
+  if (req.readOnly) { res.setHeader('Set-Cookie', `${VIEWAS_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`); return res.json({ ok: true }); }
   res.setHeader('Set-Cookie', `${COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
   res.json({ ok: true });
 });
@@ -162,6 +191,8 @@ r.post('/logout-all', requireAuth, (req, res) => {
 
 // ---------- password reset ----------
 r.post('/forgot', limiter, async (req, res) => {
+  const human = await checkCaptcha(req.body?.captcha, req.ip);
+  if (human) return res.status(human.status).json({ error: human.error });
   const user = get('SELECT * FROM users WHERE email=?', String(req.body?.email || '').toLowerCase().trim());
   let tok;
   if (user) {
@@ -172,10 +203,11 @@ r.post('/forgot', limiter, async (req, res) => {
 });
 r.post('/reset', limiter, (req, res) => {
   const { token, password } = req.body || {};
-  if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  if (typeof password !== 'string' || password.length < 8 || password.length > 128) return res.status(400).json({ error: 'Password must be 8 to 128 characters' });
   const p = takePending(token, 'reset');
   if (!p) return res.status(400).json({ error: 'Invalid or expired token' });
-  run('UPDATE users SET pass_hash=? WHERE id=?', hashPassword(password), p.user_id);
+  // Following an emailed reset link also proves inbox access.
+  run('UPDATE users SET pass_hash=?, email_verified=1 WHERE id=?', hashPassword(password), p.user_id);
   revokeSessions(p.user_id);
   res.json({ ok: true });
 });
@@ -183,8 +215,8 @@ r.post('/reset', limiter, (req, res) => {
 // ---------- current user ----------
 r.get('/me', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'Authentication required' });
-  const workspaces = all('SELECT w.*, m.role FROM members m JOIN workspaces w ON w.id=m.workspace_id WHERE m.user_id=? ORDER BY m.joined_at', req.user.id);
-  res.json({ user: publicUser(req.user), workspaces, notificationPrefs: getNotifyPrefs(req.user) });
+  const workspaces = all('SELECT w.*, m.role FROM members m JOIN workspaces w ON w.id=m.workspace_id WHERE m.user_id=? ORDER BY m.joined_at', req.user.id).map(publicWorkspace);
+  res.json({ user: publicUser(req.user), viewingAs: !!req.readOnly, workspaces, notificationPrefs: getNotifyPrefs(req.user) });
 });
 
 r.patch('/me', requireAuth, (req, res) => {

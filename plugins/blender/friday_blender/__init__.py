@@ -26,7 +26,7 @@ KINDS = [(k, k.title(), "") for k in ("character", "environment", "prop", "vfx",
 
 class FridayPrefs(AddonPreferences):
     bl_idname = __name__
-    url: StringProperty(name="Friday URL", default="http://localhost:3000")
+    url: StringProperty(name="Friday URL", default="http://localhost:3023")
     token: StringProperty(name="Access token", subtype="PASSWORD")
     project_id: StringProperty(name="Project ID")
 

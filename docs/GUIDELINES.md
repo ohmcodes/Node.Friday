@@ -57,3 +57,33 @@ Add to this file whenever a non-obvious decision is made. Newest at the bottom o
 - **Sessions** carry a version (`users.sv`) bumped on password change/reset, 2FA disable and `logout-all`.
 - **Brute force:** per-account lockout on login (10/10min) and 2FA (5/10min) in addition to the per-IP limiter; `trust proxy` is off unless `TRUST_PROXY` is set. SMS codes use `crypto.randomInt`.
 - **Known remaining:** registration still reveals whether an email exists (409). Fixing it requires an email-only "check your inbox" flow; deliberately deferred.
+
+## Public-server decisions
+- **Admin is not a role.** It has its own key, TOTP and cookie so that no bug in workspace roles can grant it. View-as sets a second cookie that only works beside the admin cookie, and writes are refused in one place (`app.js`, plus the WebSocket hub).
+- **Sign-up counters live in SQLite**, hashed by address, so restarts do not reset limits.
+- **task.md sync is one way** and keyed by title path (`issues.custom.src`). Only a change in the file moves a task, so work done in Friday is not overwritten.
+- **Repository fetching talks to one host only** (`GITHUB_API_URL`): no user-supplied URL is ever requested. Local folders are read by the browser, never by the server.
+- **Ports and timings are different things.** A project-wide replace of `3000` once changed the TOTP step (`30000`). Replace ports by key (`PORT`, `localhost:`), not by number.
+
+## Who pays and who can read
+- Account security mail and codes always use the server's accounts. A workspace's accounts only carry its notifications and
+  invitations, without DM or mention text, and an invite sent that way does not verify the address.
+- Owner-supplied SMTP hosts must resolve to public addresses (the resolved address is what we connect to), use a mail
+  port and TLS. A saved password is never reused for a different host or user.
+
+## Import, Discord, undo
+- `libs/importers.js` is pure parsing; `functions/importer.js` writes. Imports are `quiet`: no notification per task.
+  `custom.src` makes a re-import skip rows.
+- The bot uses the HTTP interactions endpoint, so there is no gateway process. Each workspace's bot
+  token is sealed in its settings, and the signing key is fetched from Discord (an owner-typed key would let them forge
+  commands). Links live in `discord_accounts` per workspace, made only by the one-time code, so one owner's bot can
+  never act in another workspace; the hand-typed ID in preferences is for channel mentions only.
+- The channel path uses a webhook. The channel is shared, so only titles and links go there, never message text or DMs,
+  and `allowed_mentions` limits pings to linked members. Only discord.com webhook URLs are accepted (SSRF).
+- `public/js/history.js` records only your own changes, and undo restores only the fields you changed, so it does not
+  overwrite a teammate's edit to the same item.
+- External sharing is the owner's switch, checked both when creating a link and on every view. Protected workspace
+  settings cannot be written through the general update, and secrets are stripped by `publicWorkspace`.
+- Shared boards are rendered to an image on the server, so a visitor gets no API access and no app code. Only board
+  uploads are inlined; `share_token` is stripped from every other board response.
+- The Android app is a WebView on purpose: one code base. It has no push; that would need Firebase and a server sender.

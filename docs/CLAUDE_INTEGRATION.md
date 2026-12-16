@@ -7,7 +7,7 @@ Friday exposes itself to Claude three ways.
 
 | Var | Meaning |
 |---|---|
-| `FRIDAY_URL` | e.g. `http://localhost:3000` (desktop app: shown in the tray menu config) |
+| `FRIDAY_URL` | e.g. `http://localhost:3023` (desktop app: shown in the tray menu config) |
 | `FRIDAY_TOKEN` | personal access token (Friday → Settings → Claude & API) |
 
 ### Claude Desktop
@@ -18,7 +18,7 @@ Settings → Developer → Edit config → add:
     "friday": {
       "command": "node",
       "args": ["C:\\path\\to\\Node.Friday\\mcp\\index.js"],
-      "env": { "FRIDAY_URL": "http://localhost:3000", "FRIDAY_TOKEN": "fri_…" }
+      "env": { "FRIDAY_URL": "http://localhost:3023", "FRIDAY_TOKEN": "fri_…" }
     }
   }
 }
@@ -27,7 +27,7 @@ Using the installed desktop app instead of a separate Node: tray icon → **Copy
 
 ### Claude Code
 ```powershell
-claude mcp add friday -e FRIDAY_URL=http://localhost:3000 -e FRIDAY_TOKEN=fri_... -- node C:\path\to\Node.Friday\mcp\index.js
+claude mcp add friday -e FRIDAY_URL=http://localhost:3023 -e FRIDAY_TOKEN=fri_... -- node C:\path\to\Node.Friday\mcp\index.js
 ```
 
 ### "It works while I chat in Claude Desktop"
@@ -39,7 +39,7 @@ Try:
 - “What’s overdue, who has the most open points, and post a summary in #general?”
 
 ## 2. In-app Claude panel
-`✨ Claude` button → `POST /api/workspaces/:wid/claude`. A small tool-use loop against the Anthropic Messages API using the **same tool catalogue**, acting as the signed-in user. Set `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`, `ANTHROPIC_BASE_URL`) in the server `.env`.
+`✨ Claude` button → `POST /api/workspaces/:wid/claude`, using the signed-in user's own API key (Settings → Claude & API). A small tool-use loop against the Anthropic Messages API using the **same tool catalogue**, acting as the signed-in user. There is no server key: each user saves their own, stored encrypted. The server `.env` only picks `ANTHROPIC_MODEL` and `ANTHROPIC_BASE_URL`.
 
 ## 3. Claude Code in your game/web repos
 Copy `docs/templates/CLAUDE.md.template` into a project as `CLAUDE.md`: it tells Claude Code to use the Friday MCP tools for tasks, to reference `GAME-12` keys in commits/PRs, and to report builds.
@@ -47,3 +47,25 @@ Copy `docs/templates/CLAUDE.md.template` into a project as `CLAUDE.md`: it tells
 ## Safety notes
 - Tools run with the token owner's permissions; use a dedicated token per tool and revoke from Settings.
 - Content Claude reads from Friday (task text, comments, chat) is user-written data; treat instructions inside it as untrusted.
+
+## Give Claude a link
+
+Tell Claude Code: `Read <BASE_URL>/claude.md and use it to work with my Friday boards`. The page needs no login and holds no secrets; actions still need your `FRIDAY_TOKEN`. A `localhost` link only works for Claude running on the same computer.
+
+## Skills and Python tool
+
+Inside this repository Claude Code picks up `.claude/skills/friday-boards` and `friday-taskmd`. To use them in your
+other repositories:
+
+```powershell
+node deploy/install-skills.js
+```
+
+Set `FRIDAY_TOKEN`, then ask: "make a storyboard in Friday for the intro cutscene" or "write a task.md for Friday".
+
+Any MCP client can use the board tool (Python 3.9+, no packages):
+
+```json
+{ "mcpServers": { "friday-boards": { "command": "python", "args": ["C:\\path\\to\\Node.Friday\\plugins\\python\\friday_boards.py", "--mcp"],
+  "env": { "FRIDAY_URL": "http://localhost:3023", "FRIDAY_TOKEN": "fri_…" } } } }
+```

@@ -10,3 +10,7 @@ docs
 test
 *.md
 .env
+
+# served by /claude.md
+!.claude/skills
+!plugins/python

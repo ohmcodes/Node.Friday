@@ -10,10 +10,10 @@ let ctx, helper, a, project, fake, fakeCalls = [], fakeScript = [];
 before(async () => {
   fake = http.createServer((req, res) => {
     let d = ''; req.on('data', (c) => (d += c));
-    req.on('end', () => { fakeCalls.push(JSON.parse(d)); const next = fakeScript.shift(); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(next || { stop_reason: 'end_turn', content: [{ type: 'text', text: 'done' }] })); });
+    req.on('end', () => { fakeCalls.push({ ...JSON.parse(d), apiKey: req.headers['x-api-key'] }); const next = fakeScript.shift(); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(next || { stop_reason: 'end_turn', content: [{ type: 'text', text: 'done' }] })); });
   });
   await new Promise((r) => fake.listen(0, r));
-  process.env.ANTHROPIC_API_KEY = 'test-key';
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-server-key-that-must-never-be-used';
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${fake.address().port}`;
   helper = await import('./helper.js');
   ctx = await helper.boot();
@@ -112,9 +112,17 @@ test('in-app Claude panel runs a tool-use loop via the Anthropic API', async () 
     { stop_reason: 'tool_use', content: [{ type: 'text', text: 'Creating it' }, { type: 'tool_use', id: 'tu1', name: 'friday_create_issue', input: { projectId: project.id, title: 'From panel' } }] },
     { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Created the task.' }] },
   ];
-  const r = await a.c.post(`/api/workspaces/${a.workspace.id}/claude`, { messages: [{ role: 'user', content: 'make a task' }] });
+  // No key of their own: refused, even though the server environment has one.
+  const ask = () => a.c.post(`/api/workspaces/${a.workspace.id}/claude`, { messages: [{ role: 'user', content: 'make a task' }] });
+  assert.equal((await ask()).status, 503);
+  assert.equal((await a.c.post('/api/claude/key', { key: 'nope' })).status, 400);
+  assert.equal((await a.c.post('/api/claude/key', { key: 'sk-ant-users-own-key-1234' })).status, 200);
+  const status = (await a.c.get('/api/claude/status')).data;
+  assert.deepEqual([status.enabled, status.hint, JSON.stringify(status).includes('users-own')], [true, '…1234', false]);
+  const r = await ask();
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.reply, 'Created the task.');
+  assert.ok(fakeCalls.every((c) => c.apiKey === 'sk-ant-users-own-key-1234'), 'only the user key is sent');
   assert.equal(r.data.toolCalls[0].name, 'friday_create_issue');
   const issues = await a.c.get(`/api/projects/${project.id}/issues?q=From panel`);
   assert.equal(issues.data.issues.length, 1);

@@ -29,3 +29,15 @@ export function addMember(workspaceId, userId, role = 'member') {
 export const audit = (workspaceId, userId, action, detail = {}, ip = '') =>
   run('INSERT INTO audit(id,workspace_id,user_id,action,detail,ip,created_at) VALUES(?,?,?,?,?,?,?)',
     uid(), workspaceId, userId, action, JSON.stringify(detail), ip, now());
+
+// Settings the server keeps for itself. Secrets never go to a client, and none of these can be set through
+// the general workspace update: each has its own route with its own permission.
+export const PRIVATE_SETTINGS = ['github_secret', 'discord_webhook', 'discord_bot', 'smtp', 'twilio'];
+export const PROTECTED_SETTINGS = [...PRIVATE_SETTINGS, 'external_sharing'];
+export function publicWorkspace(w) {
+  if (!w) return w;
+  let settings = {};
+  try { settings = JSON.parse(w.settings || '{}'); } catch { /* unreadable: send nothing */ }
+  for (const k of PRIVATE_SETTINGS) delete settings[k];
+  return { ...w, settings: JSON.stringify(settings) };
+}

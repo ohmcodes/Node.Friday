@@ -24,8 +24,13 @@ const wrap = (title, html) => `<!doctype html><html><body style="margin:0;backgr
 <p style="color:#7b8094;font-size:12px">You received this because of your notification settings in Friday.</p></div></body></html>`;
 
 /** Send an email. Without SMTP configured it is written to data/outbox (dev/test). */
-export async function sendMail({ to, subject, html, text }) {
-  const msg = { to, subject, html: wrap(subject, html || `<p>${text || ''}</p>`), text: text || subject, from: config.smtp.from };
+export async function sendMail({ to, subject, html, text, via }) {
+  const msg = { to, subject, html: wrap(subject, html || `<p>${text || ''}</p>`), text: text || subject, from: via?.from || config.smtp.from };
+  if (via) { // a workspace's own server: no shared transport, and failures are not copied into our outbox
+    const own = nodemailer.createTransport({ host: via.host, port: via.port, secure: via.port === 465, requireTLS: via.requireTLS && via.port !== 465,
+      tls: { servername: via.servername }, auth: via.user ? { user: via.user, pass: via.pass } : undefined, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 });
+    try { await own.sendMail(msg); return { delivered: true }; } catch (err) { console.error('[mail] workspace server failed:', err.code || err.message); return { delivered: false }; }
+  }
   const t = getTransport();
   if (t) {
     try { await t.sendMail(msg); return { delivered: true }; }

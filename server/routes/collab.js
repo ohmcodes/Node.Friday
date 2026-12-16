@@ -11,6 +11,10 @@ import { accessEntity } from '../functions/entities.js';
 import { notify, resolveMentions } from '../functions/notify.js';
 import { logActivity } from '../functions/issues.js';
 
+import { scanUpload } from '../functions/scan.js';
+
+import { addComment } from '../functions/comments.js';
+
 const r = Router();
 r.use(requireAuth);
 const TYPES = ['issue', 'doc', 'board', 'board_item', 'message', 'asset'];
@@ -32,15 +36,7 @@ r.post('/comments', (req, res) => {
     const par = get('SELECT * FROM comments WHERE id=? AND entity_type=? AND entity_id=?', parentId, entityType, entityId);
     if (!par) return res.status(400).json({ error: 'Invalid parent comment' });
   }
-  const id = uid(), t = now();
-  run('INSERT INTO comments(id,entity_type,entity_id,parent_id,user_id,body,created_at) VALUES(?,?,?,?,?,?,?)', id, entityType, entityId, parentId || null, req.user.id, String(body), t);
-  const mentioned = resolveMentions(body, ent.workspaceId);
-  for (const m of mentioned) notify(m, { type: 'mentioned', title: `${req.user.name} mentioned you in ${ent.title}`, body: String(body).slice(0, 200), url: ent.url, workspaceId: ent.workspaceId, actorId: req.user.id });
-  for (const o of new Set(ent.owners.filter((x) => x && !mentioned.includes(x))))
-    notify(o, { type: 'comment', title: `${req.user.name} commented on ${ent.title}`, body: String(body).slice(0, 200), url: ent.url, workspaceId: ent.workspaceId, actorId: req.user.id });
-  if (entityType === 'issue') logActivity({ workspaceId: ent.workspaceId, projectId: ent.projectId, entityType, entityId, userId: req.user.id, action: 'commented', detail: { comment: id } });
-  const comment = { ...get('SELECT * FROM comments WHERE id=?', id), author_name: req.user.name };
-  publish({ type: 'comment.created', workspaceId: ent.workspaceId, projectId: ent.projectId, userId: req.user.id, ...(ent.channelId ? { room: `channel:${ent.channelId}` } : {}), data: comment });
+  const comment = addComment(req.user, ent, { entityType, entityId, body, parentId: parentId || null });
   res.status(201).json({ comment });
 });
 function ownComment(req, res) {
@@ -92,7 +88,7 @@ const extFor = (name, mime) => {
   return { 'image/png': '.png', 'image/jpeg': '.jpg', 'video/mp4': '.mp4', 'video/webm': '.webm', 'image/gif': '.gif', 'image/webp': '.webp' }[mime] || '.bin';
 };
 
-r.post('/attachments', express.raw({ type: () => true, limit: `${config.maxUploadMb}mb` }), (req, res) => {
+r.post('/attachments', express.raw({ type: () => true, limit: `${config.maxUploadMb}mb` }), async (req, res) => {
   const { entityType, entityId } = req.query;
   const ent = TYPES.includes(entityType) && accessEntity(req.user, entityType, entityId);
   if (!ent) return res.status(404).json({ error: 'Not found' });
@@ -102,6 +98,9 @@ r.post('/attachments', express.raw({ type: () => true, limit: `${config.maxUploa
   const mime = String(req.headers['content-type'] || 'application/octet-stream').split(';')[0].trim().toLowerCase();
   if (!ALLOWED.test(mime)) return res.status(415).json({ error: `File type ${mime} not allowed` });
   if (mime === 'image/png' && !buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return res.status(400).json({ error: 'Corrupt PNG' });
+  if (!(await scanUpload(buf))) return res.status(422).json({ error: 'This file did not pass the virus scan' });
+  if (config.storageQuotaMb && get('SELECT COALESCE(SUM(size),0) s FROM attachments WHERE workspace_id=?', ent.workspaceId).s + buf.length > config.storageQuotaMb * 1024 * 1024)
+    return res.status(413).json({ error: `Workspace storage limit of ${config.storageQuotaMb} MB reached` });
   const id = uid();
   const filename = path.basename(String(req.query.filename || (mime.startsWith('image/') ? 'pasted-image' : 'file'))).slice(0, 120);
   const rel = path.join(ent.workspaceId, id + extFor(filename, mime));

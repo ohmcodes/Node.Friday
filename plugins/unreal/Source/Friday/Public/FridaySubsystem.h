@@ -12,7 +12,7 @@ class FRIDAY_API UFridaySettings : public UDeveloperSettings
 {
     GENERATED_BODY()
 public:
-    UPROPERTY(Config, EditAnywhere, Category = "Friday") FString Url = TEXT("http://localhost:3000");
+    UPROPERTY(Config, EditAnywhere, Category = "Friday") FString Url = TEXT("http://localhost:3023");
     UPROPERTY(Config, EditAnywhere, Category = "Friday") FString Token;
     UPROPERTY(Config, EditAnywhere, Category = "Friday") FString ProjectId;
     UPROPERTY(Config, EditAnywhere, Category = "Friday") FString BuildVersion = TEXT("0.1.0");

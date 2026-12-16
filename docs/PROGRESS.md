@@ -20,7 +20,7 @@ Read this first after any interruption (usage limit, reboot). Everything below i
 ```powershell
 npm install
 npm test                          # 76 tests
-npm start                         # http://localhost:3000  (register, then explore)
+npm start                         # http://localhost:3023  (register, then explore)
 npm run desktop                   # Electron
 npm run dist                      # installer in dist/ (unsigned)
 ```

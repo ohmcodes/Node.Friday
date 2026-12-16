@@ -11,7 +11,7 @@ namespace Friday
     [CreateAssetMenu(menuName = "Friday/Settings", fileName = "FridaySettings")]
     public class FridaySettings : ScriptableObject
     {
-        public string url = "http://localhost:3000";
+        public string url = "http://localhost:3023";
         [Tooltip("Personal access token from Friday > Settings > Claude & API")] public string token = "";
         public string projectId = "";
         public string buildVersion = "0.1.0";

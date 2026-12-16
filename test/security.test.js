@@ -152,7 +152,7 @@ test('removed members lose live access: their sockets are closed', async () => {
   await new Promise((r, j) => { ws.on('open', r); ws.on('error', j); });
   const closed = new Promise((r) => ws.on('close', (code) => r(code)));
   assert.equal((await a.c.del(`/api/workspaces/${a.workspace.id}/members/${u.user.id}`)).status, 200);
-  assert.equal(await Promise.race([closed, new Promise((r) => setTimeout(() => r('timeout'), 3000))]), 4001);
+  assert.equal(await Promise.race([closed, new Promise((r) => setTimeout(() => r('timeout'), 3023))]), 4001);
 });
 
 test('websocket upgrade from a foreign Origin is refused', async () => {

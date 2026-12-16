@@ -20,7 +20,7 @@ Requires Node 22.13+ (24 recommended).
 ```powershell
 npm install
 copy .env.example .env      # set APP_SECRET at least
-npm start                   # http://localhost:3000
+npm start                   # http://localhost:3023
 ```
 
 Desktop app: `npm run desktop` (dev) · `npm run dist` (Windows installer in `dist/`).
@@ -39,3 +39,12 @@ Without SMTP/Twilio configured, emails and texts are written to `data/outbox/` s
 
 ## License
 See [LICENSE](LICENSE).
+
+## More
+- [Public hosting and the maintainer console](docs/ADMIN.md)
+- [Load tasks from a repository: prompt for any LLM](docs/TASK_MD_PROMPT.md)
+- [Claude skills and the Python board tool](docs/CLAUDE_INTEGRATION.md)
+
+## Apps and imports
+`npm run apk` (Android), `npm run dist` (Windows). Import from Trello, ClickUp, Jira, Asana, Linear, Monday, Notion, Plane,
+Miro and Slack in Settings > Import. Discord and backups: see [docs/USER_GUIDE.md](docs/USER_GUIDE.md) and [docs/ADMIN.md](docs/ADMIN.md).

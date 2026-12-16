@@ -162,3 +162,8 @@ uploads/*
 !uploads/.gitkeep
 .env
 dist/
+
+# Android build output and signing keys
+android/build/
+*.keystore
+*.jks

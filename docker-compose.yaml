@@ -4,12 +4,12 @@ services:
     image: friday:latest
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-3023}:3023"
     env_file:
       - path: .env
         required: false
     environment:
-      BASE_URL: ${BASE_URL:-http://localhost:3000}
+      BASE_URL: ${BASE_URL:-http://localhost:3023}
       APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env (long random string)}
     volumes:
       - friday-data:/data

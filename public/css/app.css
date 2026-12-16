@@ -92,4 +92,9 @@ tr.click:hover { background: var(--surface2); cursor: pointer; }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; } .swatch.on { border-color: var(--text); }
 .themecard { border: 2px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; } .themecard.on { border-color: var(--accent); }
-@media (max-width: 800px) { .side { display: none; } .drawer { width: 100vw; } }
+.menu-btn { display: none; }
+@media (max-width: 800px) {
+  .side { display: none; } .side.open { display: flex; position: fixed; inset: 48px auto 0 0; z-index: 40; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); }
+  .menu-btn { display: inline-block; } .drawer { width: 100vw; }
+  .topbar { padding: 0 8px; gap: 6px; overflow-x: auto; } .topbar .small.muted { display: none; }
+}

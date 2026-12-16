@@ -40,10 +40,11 @@ export function attachWs(server) {
     if (url.searchParams.get('token')) req.headers.authorization = `Bearer ${url.searchParams.get('token')}`;
     const user = resolveUser(req);
     if (!user) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
-    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, user));
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, user, !!req.readOnly));
   });
 
-  wss.on('connection', (ws, user) => {
+  wss.on('connection', (ws, user, readOnly) => {
+    if (readOnly) return; // view-as: no presence, typing, cursors or edits under the user's name
     const c = { ws, user, rooms: new Set() };
     clients.add(c);
     // auto-join all workspaces (activity events) for this user

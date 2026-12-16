@@ -11,7 +11,7 @@ export function toggle() {
   const send = async () => {
     const text = ta.value.trim(); if (!text) return; ta.value = ''; history.push({ role: 'user', content: text }); paint();
     const wait = { role: 'assistant', content: '…thinking' }; history.push(wait); paint();
-    try { const r = await api.post(`/api/workspaces/${state.ws.id}/claude`, { messages: history.filter((m) => m !== wait).map(({ role, content }) => ({ role, content })) }); wait.content = r.reply || '(no reply)'; wait.tools = r.toolCalls; } catch (e) { wait.content = e.status === 503 ? 'Claude is not configured on this server (set ANTHROPIC_API_KEY). You can still drive Friday from Claude Desktop via the MCP server — see Settings → Claude & API.' : `Error: ${e.message}`; }
+    try { const r = await api.post(`/api/workspaces/${state.ws.id}/claude`, { messages: history.filter((m) => m !== wait).map(({ role, content }) => ({ role, content })) }); wait.content = r.reply || '(no reply)'; wait.tools = r.toolCalls; } catch (e) { wait.content = e.status === 503 ? 'This panel uses your own Claude API key: add it in Settings → Claude & API. No key? Your own Claude app (with your normal Claude login) can work with Friday instead; the same page shows how.' : `Error: ${e.message}`; }
     paint();
   };
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });

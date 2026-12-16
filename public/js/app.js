@@ -32,6 +32,8 @@ async function route() {
   const am = authRoutes[0].exec(path);
   if (am) { const mod = await import('../screens/auth.js'); return mod.render(root, { kind: am[1], token: am[2] }); }
   if (!state.user) return nav('/login');
+  const invite = sessionStorage.getItem('friday:invite');
+  if (invite) return nav(`/invite/${invite}`);
   if (!$('#shell')) buildShell();
   markActive(path);
   const content = $('#content'); content.className = 'content'; clear(content);
@@ -58,8 +60,14 @@ function navItem(icon, label, path, extra) {
 }
 export function buildShell() {
   const ws = state.ws;
-  const wsSelect = h('select', { onchange: async (e) => { await setWorkspace(e.target.value); nav('/'); buildShell(); route(); }, style: { marginBottom: '6px' } },
-    state.workspaces.map((w) => h('option', { value: w.id, selected: w.id === ws?.id }, w.name)));
+  const wsSelect = h('select', { onchange: async (e) => {
+    if (e.target.value === '+') {
+      e.target.value = ws?.id; const name = prompt('New workspace name'); if (!name) return;
+      try { const r = await api.post('/api/workspaces', { name }); await loadSession(); await setWorkspace(r.workspace.id); buildShell(); nav('/'); route(); } catch (er) { toast(er.message, 'error'); }
+      return;
+    }
+    await setWorkspace(e.target.value); nav('/'); buildShell(); route(); }, style: { marginBottom: '6px' } },
+    state.workspaces.map((w) => h('option', { value: w.id, selected: w.id === ws?.id }, w.name)), h('option', { value: '+' }, '＋ New workspace…'));
   const projects = state.projects.map((p) => navItem(p.type === 'web' ? '🌐' : p.type === 'art' ? '🎨' : '🎮', p.name, `/project/${p.id}`));
   const unreadBadge = h('span', { class: 'badge', id: 'notif-badge', style: { display: 'none' } }, '0');
   const side = h('nav', { class: 'side' },
@@ -70,12 +78,16 @@ export function buildShell() {
     h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); newProject(); } }, h('span', null, '＋'), 'New project'),
     h('div', { class: 'spacer' }), navItem('⚙️', 'Settings', '/settings'));
   const topbar = h('div', { class: 'topbar' },
+    h('button', { class: 'btn menu-btn', title: 'Menu', 'aria-label': 'Menu', onclick: () => side.classList.toggle('open') }, '☰'),
     h('button', { class: 'btn', onclick: openPalette, title: 'Ctrl+K' }, '🔍 Search…  ', h('span', { class: 'muted small' }, 'Ctrl+K')),
     h('div', { class: 'spacer' }),
     h('button', { class: 'btn', onclick: () => import('../screens/claude-panel.js').then((m) => m.toggle()), title: 'Ask Claude' }, '✨ Claude'),
     h('button', { class: 'btn', onclick: openNotifications, title: 'Notifications' }, '🔔 ', unreadBadge),
     h('span', null, avatar(state.user.name)), h('span', { class: 'small muted' }, state.user.name));
   mount(root, h('div', { id: 'shell', style: { display: 'flex', height: '100%', width: '100%' } }, side, h('div', { class: 'main' }, topbar, h('div', { id: 'content', class: 'content' }))));
+  if (state.viewingAs) $('.main').prepend(h('div', { class: 'card row', style: { background: 'var(--bad)', color: '#fff', borderRadius: 0 } },
+    h('b', { class: 'grow' }, `Maintainer view: ${state.user.email} (read-only)`),
+    h('button', { class: 'btn', onclick: async () => { await api.post('/api/auth/logout'); location.href = '/admin'; } }, 'Exit')));
   refreshBadges();
 }
 
@@ -84,10 +96,17 @@ function newProject() {
     const name = h('input', { placeholder: 'e.g. Dragon Quest' });
     const type = h('select', null, [['game', 'Game (Concept → Greybox → Production → Polish → QA → Shipped)'], ['web', 'Web / app (Todo → In Progress → Review → QA → Done)'], ['art', 'Art pipeline']].map(([v, l]) => h('option', { value: v }, l)));
     const err = h('div', { class: 'err' });
-    mount(box, h('h2', null, 'New project'), h('div', { class: 'col' }, h('label', null, 'Name'), name, h('label', null, 'Type'), type, err,
+    const repo = h('input', { placeholder: 'https://github.com/owner/repo (optional)' });
+    mount(box, h('h2', null, 'New project'), h('div', { class: 'col' }, h('label', null, 'Name'), name, h('label', null, 'Type'), type, h('label', null, 'Repository: its task.md is loaded after creating'), repo, err,
       h('div', { class: 'row' }, h('div', { class: 'spacer' }), h('button', { class: 'btn', onclick: close }, 'Cancel'),
         h('button', { class: 'btn primary', onclick: async () => {
-          try { const r = await api.post(`/api/workspaces/${state.ws.id}/projects`, { name: name.value, type: type.value }); await refreshProjects(); close(); buildShell(); nav(`/project/${r.project.id}`); } catch (e) { err.textContent = e.message; }
+          try { const r = await api.post(`/api/workspaces/${state.ws.id}/projects`, { name: name.value, type: type.value }); await refreshProjects(); close(); buildShell();
+            let tab = '';
+            if (repo.value.trim()) {
+              tab = '/repo';
+              try { await (await import('../screens/repo.js')).putRepo(r.project.id, repo.value, ''); sessionStorage.setItem('friday:preload', r.project.id); } catch (e) { toast(e.message, 'error'); }
+            }
+            nav(`/project/${r.project.id}${tab}`); } catch (e) { err.textContent = e.message; }
         } }, 'Create'))));
     name.focus();
   });
@@ -158,6 +177,7 @@ function wireRealtime() {
 
 // ---------- boot ----------
 window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => $('.side')?.classList.remove('open'));
 (async function boot() {
   await loadSession();
   if (state.user) { applyTheme(state.user.prefs?.theme || {}); wireRealtime(); }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+  <title>Friday server</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; background: #0f1117; color: #e6e8ef; padding: 20px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; background: #1c1f2b; color: inherit; border: 1px solid #333; border-radius: 6px; }
+    button { margin: 12px 8px 0 0; padding: 8px 14px; border-radius: 6px; border: 0; background: #8b5cf6; color: #fff; cursor: pointer; }
+    .muted { color: #9aa0b4; } .err { color: #f87171; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <h3>Where is your Friday?</h3>
+  <p class="muted">Connect to a hosted server, or keep everything on this computer. Friday restarts after you choose.</p>
+  <input id="url" placeholder="https://friday.ohmcodes.com">
+  <div class="err" id="err"></div>
+  <button id="connect">Connect to server</button>
+  <button id="local">Use this computer</button>
+  <script src="connect.js"></script>
+</body>
+</html>

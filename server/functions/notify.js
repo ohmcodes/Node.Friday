@@ -1,18 +1,19 @@
 import { get, all, run, uid, now, json } from '../libs/db.js';
-import { sendMail } from '../libs/mailer.js';
-import { sendSms } from '../libs/sms.js';
+import { workspaceMail, workspaceSms } from './senders.js';
 import { publish } from '../libs/events.js';
 import { config } from '../libs/config.js';
+import { postToDiscord, discordIdOf, linkEmbed } from './discord.js';
+import { dmMember, linkedDiscordId } from './discord-bot.js';
 
-/** Event types a user can tune. Values are defaults: in-app / email / sms. */
+/** Event types a user can tune. Values are defaults: in-app / email / sms / discord. */
 export const NOTIFY_TYPES = {
-  assigned: { inapp: true, email: true, sms: false },
-  mentioned: { inapp: true, email: true, sms: false },
+  assigned: { inapp: true, email: true, sms: false, discord: true },
+  mentioned: { inapp: true, email: true, sms: false, discord: true },
   comment: { inapp: true, email: false, sms: false },
   status_changed: { inapp: true, email: false, sms: false },
-  due_soon: { inapp: true, email: true, sms: false },
-  dm: { inapp: true, email: false, sms: false },
-  build_failed: { inapp: true, email: true, sms: false },
+  due_soon: { inapp: true, email: true, sms: false, discord: true },
+  dm: { inapp: true, email: false, sms: false, discord: true },
+  build_failed: { inapp: true, email: true, sms: false, discord: true },
   invite: { inapp: true, email: true, sms: false },
 };
 
@@ -40,9 +41,27 @@ export async function notify(userId, { type, title, body = '', url = '', workspa
     publish({ type: 'notification.created', userId, workspaceId, data: n });
   }
   const link = url ? `<p><a href="${config.baseUrl}${url}" style="color:#a78bfa">Open in Friday</a></p>` : '';
-  if (pref.email && user.email) sendMail({ to: user.email, subject: title, html: `<p>${esc(body)}</p>${link}` }).catch(() => {});
-  if (pref.sms && user.phone && user.phone_verified) sendSms(user.phone, `${title}${body ? ' - ' + body : ''}`.slice(0, 300)).catch(() => {});
+  // Through a workspace's own account, message text is left out: the owner runs that server and could read it.
+  const secret = type === 'dm' || type === 'mentioned';
+  if (pref.email && user.email) {
+    const mail = (text) => ({ to: user.email, subject: title, html: `<p>${esc(text)}</p>${link}` });
+    workspaceMail(workspaceId, mail(body), secret ? mail('Open Friday to read it.') : null).catch(() => {});
+  }
+  if (pref.sms && user.phone && user.phone_verified) {
+    const full = `${title}${body ? ' - ' + body : ''}`.slice(0, 300);
+    workspaceSms(workspaceId, user.phone, full, secret ? title.slice(0, 300) : full).catch(() => {});
+  }
+  if (pref.discord) toDiscord(user, { type, title, body, url, workspaceId }).catch(() => {});
   return n;
+}
+
+/** A private bot DM when the account is linked; otherwise a mention in the workspace channel. */
+async function toDiscord(user, { type, title, body, url, workspaceId }) {
+  if (!workspaceId) return;
+  if (await dmMember(workspaceId, user.id, { embeds: [linkEmbed(title, url, body)] })) return;
+  // The channel is shared: title and link only, never message text, and never direct messages.
+  const id = type !== 'dm' ? linkedDiscordId(workspaceId, user.id) || discordIdOf(user) : null;
+  if (id) await postToDiscord(workspaceId, { embed: linkEmbed(title, url), mentions: [id] });
 }
 
 export const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

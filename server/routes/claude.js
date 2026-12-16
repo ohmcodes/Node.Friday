@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { get, all } from '../libs/db.js';
+import { get, all, run } from '../libs/db.js';
+import { seal, unseal, rateLimit } from '../libs/security.js';
 import { config } from '../libs/config.js';
 import { publish } from '../libs/events.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -21,14 +22,32 @@ r.post('/ui/toast', (req, res) => {
   res.json({ ok: true });
 });
 
-r.get('/claude/status', (_req, res) => res.json({ enabled: !!config.anthropicKey, model: config.anthropicModel, tools: tools.length }));
+// Each user brings their own Anthropic API key, so their use is billed to them and never to the server owner.
+// The key is stored encrypted and is never sent back to any client.
+const keyOf = (user) => (user.claude_key ? unseal(user.claude_key) : null);
+r.get('/claude/status', (req, res) => {
+  const key = keyOf(req.user);
+  res.json({ enabled: !!key, hint: key ? `…${key.slice(-4)}` : null, model: config.anthropicModel, tools: tools.length });
+});
+const ownSession = (req, res, next) => (req.viaToken ? res.status(403).json({ error: 'Sign in to manage your Claude key' }) : next());
+r.post('/claude/key', rateLimit({ windowMs: 60000, max: 10 }), ownSession, (req, res) => {
+  const key = typeof req.body?.key === 'string' ? req.body.key.trim() : '';
+  if (!/^sk-ant-[\w-]{10,300}$/.test(key)) return res.status(400).json({ error: 'That does not look like an Anthropic API key (it starts with sk-ant-)' });
+  run('UPDATE users SET claude_key=? WHERE id=?', seal(key), req.user.id);
+  res.json({ ok: true, hint: `…${key.slice(-4)}` });
+});
+r.delete('/claude/key', ownSession, (req, res) => {
+  run('UPDATE users SET claude_key=NULL WHERE id=?', req.user.id);
+  res.json({ ok: true });
+});
 
 /**
  * In-app Claude panel: a small tool-use loop against the Anthropic Messages API.
  * Tools run as the signed-in user by calling Friday's own REST API with the caller's credentials.
  */
 r.post('/workspaces/:wid/claude', requireWorkspace('member'), async (req, res) => {
-  if (!config.anthropicKey) return res.status(503).json({ error: 'Claude is not configured. Set ANTHROPIC_API_KEY on the server.' });
+  const apiKey = keyOf(req.user);
+  if (!apiKey) return res.status(503).json({ error: 'Add your own Claude API key in Settings → Claude & API' });
   const history = Array.isArray(req.body?.messages) ? req.body.messages.filter((m) => ['user', 'assistant'].includes(m.role) && typeof m.content === 'string').slice(-30) : [];
   if (!history.length || history.at(-1).role !== 'user') return res.status(400).json({ error: 'messages must end with a user message' });
 
@@ -53,7 +72,7 @@ r.post('/workspaces/:wid/claude', requireWorkspace('member'), async (req, res) =
     for (let step = 0; step < 8; step++) {
       const resp = await fetch(`${config.anthropicBaseUrl}/v1/messages`, {
         method: 'POST',
-        headers: { 'x-api-key': config.anthropicKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
         body: JSON.stringify({ model: config.anthropicModel, max_tokens: 2048, system, tools: anthropicTools, messages }),
       });
       if (!resp.ok) return res.status(502).json({ error: `Claude API error ${resp.status}`, detail: (await resp.text()).slice(0, 300) });

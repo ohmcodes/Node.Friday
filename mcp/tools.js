@@ -83,7 +83,7 @@ export const tools = [
     run: (a, api) => api('GET', `/api/workspaces/${a.workspaceId}/boards${qs({ kind: a.kind })}`),
   },
   {
-    name: 'friday_create_board', description: 'Create a board. templates: blank, core-loop, level-flow, bug-triage, story-arc, cutscene-storyboard, mind-map, retro.',
+    name: 'friday_create_board', description: 'Create a board. templates include: blank, brainstorm, retro-stickies, swot, priority-matrix, moodboard, user-journey, game-design-canvas, roadmap, core-loop, level-flow, state-machine, dialogue-tree, boss-fight, user-flow, sitemap, story-arc, cutscene-storyboard, trailer-storyboard, mind-map.',
     inputSchema: obj({ workspaceId: S('Workspace id'), name: S('Name'), kind: S('whiteboard|flowchart|storyboard|mindmap|levelflow'), template: S('Template'), projectId: S('Optional project id') }, ['workspaceId', 'name']),
     run: ({ workspaceId, ...b }, api) => api('POST', `/api/workspaces/${workspaceId}/boards`, b),
   },

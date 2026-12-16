@@ -35,6 +35,22 @@ export function verifyToken(tok) {
 export const randomToken = (n = 24) => crypto.randomBytes(n).toString('base64url');
 export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
+// ---- secrets kept for a user (their Claude API key): encrypted at rest with a key derived from APP_SECRET ----
+const boxKey = () => crypto.createHash('sha256').update(`${config.secret}:user-secrets`).digest();
+export function seal(text) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', boxKey(), iv);
+  const body = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
+  return [iv, c.getAuthTag(), body].map((b) => b.toString('base64url')).join('.');
+}
+/** Returns null if missing, tampered with, or APP_SECRET changed since it was saved. */
+export function unseal(sealed) {
+  try {
+    const [iv, tag, body] = String(sealed).split('.').map((x) => Buffer.from(x, 'base64url'));
+    const d = crypto.createDecipheriv('aes-256-gcm', boxKey(), iv, { authTagLength: 16 }); d.setAuthTag(tag);
+    return Buffer.concat([d.update(body), d.final()]).toString('utf8');
+  } catch { return null; }
+}
+
 // ---- TOTP (RFC 6238) + base32 ----
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 export function base32Encode(buf) {

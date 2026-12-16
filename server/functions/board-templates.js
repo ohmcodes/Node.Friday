@@ -2,6 +2,12 @@
 const node = (id, text, x, y, shape = 'rect', fill = '#2a2f3f') => ({ id, kind: 'shape', data: { x, y, w: 160, h: 70, shape, text, fill } });
 const edge = (id, from, to, label = '') => ({ id, kind: 'connector', data: { from, to, label } });
 
+const COLORS = ['#fde68a', '#fca5a5', '#a7f3d0', '#bfdbfe', '#ddd6fe', '#fbcfe8'];
+const sticky = (id, text, x, y, color = 0, w = 160, h = 120) => ({ id, kind: 'sticky', data: { x, y, w, h, text, color: COLORS[color % COLORS.length] } });
+const heading = (id, text, x, y) => ({ id, kind: 'text', data: { x, y, text, size: 22, w: 260 } });
+const columns = (titles, hint) => titles.flatMap((t, i) => [heading(`h${i}`, t, i * 260, 0), sticky(`a${i}`, hint, i * 260, 50, i), sticky(`b${i}`, hint, i * 260, 190, i)]);
+const grid = (titles) => titles.flatMap((t, i) => [heading(`h${i}`, t, (i % 2) * 420, Math.floor(i / 2) * 320), sticky(`s${i}`, 'Add a note', (i % 2) * 420, Math.floor(i / 2) * 320 + 50, i, 200, 140)]);
+
 export const BOARD_TEMPLATES = {
   blank: () => [],
   'core-loop': () => [
@@ -30,14 +36,48 @@ export const BOARD_TEMPLATES = {
     edge('1', 'c', 'a'), edge('2', 'c', 'b'), edge('3', 'c', 'd'), edge('4', 'c', 'e'),
   ],
   retro: () => ['Went well', 'To improve', 'Action items'].map((t, i) => ({ id: `col${i}`, kind: 'text', data: { x: i * 320, y: 0, text: t, size: 22 } })),
+  brainstorm: () => [node('topic', 'Topic / question', 300, 200, 'ellipse', '#4c3a8a'), ...Array.from({ length: 8 }, (_, i) => sticky(`s${i}`, 'Idea', [0, 320, 640, 640, 640, 320, 0, 0][i], [0, 0, 0, 180, 380, 380, 380, 180][i], i))],
+  'retro-stickies': () => columns(['Went well', 'To improve', 'Action items'], 'Add a note'),
+  swot: () => grid(['Strengths', 'Weaknesses', 'Opportunities', 'Threats']),
+  'priority-matrix': () => grid(['Do first (urgent + important)', 'Schedule (important)', 'Delegate (urgent)', 'Drop (neither)']),
+  moodboard: () => [heading('t', 'Mood board: paste or drop reference images here', 0, -60), ...['Palette', 'Characters', 'Environment', 'UI / type'].map((t, i) => sticky(`s${i}`, t, i * 280, 0, i))],
+  'user-journey': () => [...columns(['Discover', 'Start', 'First win', 'Habit', 'Share'], 'What they do'), ...['How they feel', 'Pain points'].flatMap((label, row) => [0, 1, 2, 3, 4].map((i) => sticky(`r${row}-${i}`, label, i * 260, 330 + row * 140, row + 1)))],
+  'game-design-canvas': () => ['Player fantasy', 'Core mechanics', 'Dynamics', 'Aesthetics / feel', 'Audience', 'Platforms', 'Monetisation', 'Risks', 'Scope cuts'].map((t, i) => sticky(`s${i}`, `${t}:`, (i % 3) * 240, Math.floor(i / 3) * 180, i % 3, 220, 160)),
+  roadmap: () => columns(['Now', 'Next', 'Later', 'Not doing'], 'Initiative'),
+  'sprint-planning': () => columns(['Sprint goal', 'Committed', 'Stretch', 'Risks / blockers'], 'Item'),
+  'state-machine': () => [node('i', 'Idle', 0, 100, 'round'), node('r', 'Run', 260, 0, 'round'), node('j', 'Jump', 520, 100, 'round'), node('a', 'Attack', 260, 220, 'round'),
+    edge('1', 'i', 'r', 'move'), edge('2', 'r', 'j', 'jump'), edge('3', 'j', 'i', 'land'), edge('4', 'i', 'a', 'attack'), edge('5', 'a', 'i', 'done')],
+  'dialogue-tree': () => [node('n', 'NPC greets player', 0, 160, 'round'), node('a', 'Ask about quest', 260, 40), node('b', 'Insult', 260, 280),
+    node('q', 'Has the map?', 520, 40, 'diamond'), node('y', 'Reveal secret path', 780, 0), node('no', 'Send to library', 780, 120), node('f', 'Fight starts', 520, 280, 'ellipse'),
+    edge('1', 'n', 'a', 'friendly'), edge('2', 'n', 'b', 'rude'), edge('3', 'a', 'q'), edge('4', 'q', 'y', 'yes'), edge('5', 'q', 'no', 'no'), edge('6', 'b', 'f')],
+  'boss-fight': () => [node('s', 'Arena intro', 0, 0, 'ellipse'), node('p1', 'Phase 1: learn tells', 220, 0), node('q1', 'HP below 60%?', 440, 0, 'diamond'), node('p2', 'Phase 2: adds', 660, 0), node('q2', 'HP below 25%?', 880, 0, 'diamond'), node('p3', 'Phase 3: enrage', 1100, 0), node('w', 'Victory', 1320, 0, 'ellipse'), node('d', 'Death: retry', 660, 160),
+    edge('1', 's', 'p1'), edge('2', 'p1', 'q1'), edge('3', 'q1', 'p2', 'yes'), edge('4', 'p2', 'q2'), edge('5', 'q2', 'p3', 'yes'), edge('6', 'p3', 'w'), edge('7', 'p2', 'd', 'player dies')],
+  'user-flow': () => [node('l', 'Landing page', 0, 0, 'ellipse'), node('s', 'Sign up', 220, 0), node('v', 'Email verified?', 440, 0, 'diamond'), node('o', 'Onboarding', 660, 0), node('h', 'Dashboard', 880, 0, 'ellipse'), node('r', 'Resend link', 440, 150),
+    edge('1', 'l', 's'), edge('2', 's', 'v'), edge('3', 'v', 'o', 'yes'), edge('4', 'v', 'r', 'no'), edge('5', 'r', 'v'), edge('6', 'o', 'h')],
+  sitemap: () => [node('h', 'Home', 300, 0), node('a', 'Product', 0, 140), node('b', 'Pricing', 200, 140), node('c', 'Docs', 400, 140), node('d', 'Account', 600, 140), edge('1', 'h', 'a'), edge('2', 'h', 'b'), edge('3', 'h', 'c'), edge('4', 'h', 'd')],
+  'trailer-storyboard': () => ['Hook', 'World', 'Core gameplay', 'Escalation', 'Payoff', 'Title + call to action'].map((t, i) => ({ id: `f${i + 1}`, kind: 'frame', data: { x: (i % 3) * 280, y: Math.floor(i / 3) * 220, w: 260, h: 200, index: i + 1, title: t, shot: i === 0 ? 'Close-up' : 'Wide', camera: 'static', dialogue: '', notes: '', duration: i === 0 ? 2 : 5 } })),
+};
+
+/** Which templates each board kind offers (the New board dialog and API clients read this). */
+export const TEMPLATES_BY_KIND = {
+  whiteboard: ['blank', 'brainstorm', 'retro-stickies', 'retro', 'swot', 'priority-matrix', 'moodboard', 'user-journey', 'game-design-canvas', 'roadmap', 'sprint-planning'],
+  flowchart: ['blank', 'core-loop', 'bug-triage', 'state-machine', 'dialogue-tree', 'boss-fight', 'user-flow', 'sitemap', 'level-flow'],
+  storyboard: ['blank', 'story-arc', 'cutscene-storyboard', 'trailer-storyboard'],
+  mindmap: ['blank', 'mind-map', 'brainstorm', 'sitemap'],
+  levelflow: ['blank', 'level-flow', 'boss-fight', 'dialogue-tree'],
 };
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const wrap = (text, width, maxLines) => {
+  const per = Math.max(4, Math.floor((width - 14) / 7.8));
+  const out = String(text || '').split('\n').flatMap((para) => para.match(new RegExp(`.{1,${per}}(\\s|$)|.{1,${per}}`, 'g'))?.map((l) => l.trim()) || ['']);
+  return out.slice(0, maxLines);
+};
 /** Coerce to a finite number so stored item fields can never inject markup into generated SVG. */
 const num = (v, d = 0) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : d);
 
 /** Render a board to a standalone SVG (flowchart / whiteboard / storyboard). */
-export function renderSvg(items, { title = '' } = {}) {
+export function renderSvg(items, { title = '', image = () => null } = {}) {
   const box = (d) => ({ x: num(d.x), y: num(d.y), w: num(d.w, 160) || 160, h: num(d.h, 70) || 70 });
   const byId = new Map(items.map((i) => [i.id, i]));
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -69,11 +109,17 @@ export function renderSvg(items, { title = '' } = {}) {
       else parts.push(`<rect x="${x}" y="${y}" width="${b.w}" height="${b.h}" rx="${i.shape === 'round' ? 20 : 8}" fill="${esc(fill)}" stroke="#a78bfa"/>`);
       parts.push(txt(i.text || ''));
     } else if (i.kind === 'sticky') {
-      parts.push(`<rect x="${x}" y="${y}" width="${b.w}" height="${b.h}" fill="${esc(i.color || '#fde68a')}" rx="4"/>`, txt(i.text || '', 14, '#222'));
+      const lines = wrap(i.text, b.w, Math.max(1, Math.floor((b.h - 12) / 18)));
+      parts.push(`<rect x="${x}" y="${y}" width="${b.w}" height="${b.h}" fill="${esc(i.color || '#fde68a')}" rx="4"/>`,
+        `<text fill="#222" font-size="14" text-anchor="middle" font-family="Segoe UI,Arial">${lines.map((l, n) => `<tspan x="${x + b.w / 2}" y="${y + b.h / 2 + 5 + (n - (lines.length - 1) / 2) * 18}">${esc(l)}</tspan>`).join('')}</text>`);
     } else if (i.kind === 'frame') {
       parts.push(`<rect x="${x}" y="${y}" width="${b.w}" height="${b.h}" fill="#1b1e29" stroke="#8b90a5" stroke-dasharray="4"/>`,
         `<text x="${x + 8}" y="${y + 18}" fill="#a78bfa" font-size="13" font-weight="700">${esc(`${i.index || ''}. ${i.title || ''}`)}</text>`,
         `<text x="${x + 8}" y="${y + b.h - 10}" fill="#8b90a5" font-size="11">${esc([i.shot, i.camera, i.duration ? i.duration + 's' : ''].filter(Boolean).join(' · '))}</text>`);
+    } else if (i.kind === 'image') {
+      const data = image(i.url);
+      if (data) parts.push(`<image href="${esc(data)}" x="${x}" y="${y}" width="${b.w}" height="${b.h}" preserveAspectRatio="xMidYMid meet"/>`);
+      if (i.text) parts.push(`<text x="${x + b.w / 2}" y="${y + b.h + 16}" fill="#e6e8ef" font-size="13" text-anchor="middle" font-family="Segoe UI,Arial">${esc(i.text)}</text>`);
     } else if (i.kind === 'text') {
       parts.push(`<text x="${x}" y="${y + num(i.size, 16)}" fill="#e6e8ef" font-size="${num(i.size, 16)}" font-family="Segoe UI,Arial">${esc(i.text || '')}</text>`);
     } else if (i.kind === 'draw' && Array.isArray(i.points)) {

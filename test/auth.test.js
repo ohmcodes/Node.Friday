@@ -74,7 +74,7 @@ test('TOTP 2FA: setup, enable, login challenge, recovery code', async () => {
 
 test('SMS: verify phone, enable sms 2fa, login via sms code', async () => {
   const { c, email } = await newUser(ctx);
-  await c.patch('/api/auth/me', { phone: '+15551230000' });
+  await c.patch('/api/auth/me', { phone: '+15551230230' });
   await c.post('/api/auth/phone/send');
   const code = smsOutbox.at(-1).body.match(/\d{6}/)[0];
   assert.equal((await c.post('/api/auth/phone/verify', { code: '000000' })).status, 400);

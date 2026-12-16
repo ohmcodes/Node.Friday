@@ -35,7 +35,11 @@ r.get('/issues/:id', loadIssue, (req, res) => {
     comments: all('SELECT * FROM comments WHERE entity_type=? AND entity_id=? ORDER BY created_at', 'issue', i.id),
     activity: all('SELECT * FROM activity WHERE entity_type=? AND entity_id=? ORDER BY created_at DESC LIMIT 100', 'issue', i.id).map((a) => ({ ...a, detail: json(a.detail, {}) })),
     attachments: all('SELECT id,filename,mime,size,user_id,created_at FROM attachments WHERE entity_type=? AND entity_id=?', 'issue', i.id),
-    links: all('SELECT * FROM links WHERE (from_type=? AND from_id=?) OR (to_type=? AND to_id=?)', 'issue', i.id, 'issue', i.id),
+    links: all('SELECT * FROM links WHERE (from_type=? AND from_id=?) OR (to_type=? AND to_id=?)', 'issue', i.id, 'issue', i.id).map((l) => {
+      const otherId = l.from_id === i.id ? l.to_id : l.from_id;
+      const o = get('SELECT i.title, i.seq, p.key FROM issues i JOIN projects p ON p.id=i.project_id WHERE i.id=?', otherId);
+      return o && { ...l, other: { id: otherId, key: `${o.key}-${o.seq}`, title: o.title }, incoming: l.to_id === i.id };
+    }).filter(Boolean),
     timeEntries: all('SELECT * FROM time_entries WHERE issue_id=? ORDER BY created_at DESC', i.id),
   });
 });

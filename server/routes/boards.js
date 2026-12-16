@@ -1,12 +1,17 @@
 import { Router } from 'express';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { config } from '../libs/config.js';
 import { get, all, run, uid, now, json } from '../libs/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireWorkspace, requireProject, getMembership } from '../functions/access.js';
 import { accessEntity } from '../functions/entities.js';
 import { BOARD_KINDS, applyBoardOp, serializeItem, autoLayout } from '../functions/boards.js';
-import { BOARD_TEMPLATES, renderSvg, storyboardHtml } from '../functions/board-templates.js';
+import { BOARD_TEMPLATES, TEMPLATES_BY_KIND, renderSvg, storyboardHtml } from '../functions/board-templates.js';
 import { createIssue } from '../functions/issues.js';
 import { publish } from '../libs/events.js';
+import { externalSharingOn } from '../functions/share.js';
 
 const r = Router();
 r.use(requireAuth);
@@ -20,9 +25,17 @@ const loadBoard = (req, res, next) => {
   next();
 };
 const itemsOf = (id) => all('SELECT * FROM board_items WHERE board_id=? ORDER BY z, updated_at', id).map(serializeItem);
-const ser = (b) => ({ ...b, meta: json(b.meta, {}) });
+/** Board images live behind the login, so an exported SVG carries them inline. Only this workspace's files. */
+function inlineImage(url, workspaceId) {
+  const id = String(url || '').match(/^\/api\/attachments\/([\w-]+)$/)?.[1];
+  const a = id && get('SELECT * FROM attachments WHERE id=? AND workspace_id=?', id, workspaceId);
+  if (!a || !/^image\/(png|jpe?g|gif|webp)$/.test(a.mime) || a.size > 8 * 1024 * 1024) return null;
+  try { return `data:${a.mime};base64,${fs.readFileSync(path.resolve(config.uploadDir, a.path)).toString('base64')}`; } catch { return null; }
+}
+// The share token is a secret: it is only returned by the /share route below.
+const ser = ({ share_token, ...b }) => ({ ...b, meta: json(b.meta, {}) });
 
-r.get('/boards/templates', (_req, res) => res.json({ templates: Object.keys(BOARD_TEMPLATES), kinds: BOARD_KINDS }));
+r.get('/boards/templates', (_req, res) => res.json({ templates: Object.keys(BOARD_TEMPLATES), kinds: BOARD_KINDS, byKind: TEMPLATES_BY_KIND }));
 
 r.get('/workspaces/:wid/boards', requireWorkspace(), (req, res) => {
   const { projectId, kind } = req.query;
@@ -77,6 +90,22 @@ r.post('/boards/:id/duplicate', loadBoard, (req, res) => {
   res.status(201).json({ board: ser(get('SELECT * FROM boards WHERE id=?', id)) });
 });
 
+// ---- public read-only link (creator or workspace admin) ----
+const canShare = (req, res, next) => {
+  if (req.role === 'guest' || (req.board.created_by !== req.user.id && !['admin', 'owner'].includes(req.role))) return res.status(403).json({ error: 'Only the board creator or an admin can share it' });
+  next();
+};
+const shareState = (b, workspaceId) => ({ allowed: externalSharingOn(workspaceId), mode: b.share_mode || 'off', path: b.share_token ? `/share/${b.share_token}` : null });
+r.get('/boards/:id/share', loadBoard, canShare, (req, res) => res.json(shareState(req.board, req.workspaceId)));
+r.post('/boards/:id/share', loadBoard, canShare, (req, res) => {
+  const { mode, newLink } = req.body || {};
+  if (!['off', 'link', 'public'].includes(mode)) return res.status(400).json({ error: "mode must be 'off', 'link' or 'public'" });
+  if (mode !== 'off' && !externalSharingOn(req.workspaceId)) return res.status(403).json({ error: 'External sharing is turned off for this workspace. The owner can turn it on in Settings → Team.' });
+  const token = mode === 'off' ? null : (!newLink && req.board.share_token) || crypto.randomBytes(24).toString('base64url');
+  run('UPDATE boards SET share_token=?, share_mode=? WHERE id=?', token, mode === 'off' ? null : mode, req.board.id);
+  res.json(shareState({ share_token: token, share_mode: mode === 'off' ? null : mode }, req.workspaceId));
+});
+
 // ---- items via REST (same engine as the WebSocket 'board.op') ----
 const errStatus = (e) => (/read-only/.test(e) ? 403 : /not found/i.test(e) ? 404 : 400);
 r.post('/boards/:id/items', loadBoard, (req, res) => {
@@ -102,7 +131,7 @@ r.post('/boards/:id/layout', loadBoard, (req, res) => {
 
 // ---- export ----
 r.get('/boards/:id/export.svg', loadBoard, (req, res) => {
-  res.setHeader('Content-Type', 'image/svg+xml'); res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox"); res.send(renderSvg(itemsOf(req.board.id), { title: req.board.name }));
+  res.setHeader('Content-Type', 'image/svg+xml'); res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox"); res.send(renderSvg(itemsOf(req.board.id), { title: req.board.name, image: (url) => inlineImage(url, req.workspaceId) }));
 });
 r.get('/boards/:id/export.json', loadBoard, (req, res) => res.json({ board: ser(req.board), items: itemsOf(req.board.id) }));
 r.get('/boards/:id/export.html', loadBoard, (req, res) => {

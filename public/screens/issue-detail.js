@@ -2,6 +2,7 @@ import { h, mount, modal, md, ago, avatar, field, select, toast } from '../js/ui
 import { api } from '../js/api.js';
 import { state, memberName, isGuest } from '../js/state.js';
 import { commentsPanel, enhanceInput, mdForAttachment } from '../js/comments.js';
+import { sendToDiscord } from './discord.js';
 
 export const PRIORITIES = ['none', 'low', 'medium', 'high', 'urgent'];
 export const DIFFICULTIES = ['', 'XS', 'S', 'M', 'L', 'XL'];
@@ -36,6 +37,7 @@ export async function openIssue(id, { onChange } = {}) {
   let proj = state.projects.find((p) => p.id === data.issue.project_id);
   if (!proj) proj = (await api.get(`/api/projects/${data.issue.project_id}`)).project;
   const guest = isGuest();
+  const [{ cycles }, { milestones }] = await Promise.all([api.get(`/api/projects/${proj.id}/cycles`), api.get(`/api/projects/${proj.id}/milestones`)]);
   modal((box, close) => {
     const i = data.issue;
     const save = async (patch) => { try { await api.patch(`/api/issues/${i.id}`, patch); onChange?.(); } catch (e) { toast(e.message, 'error'); } };
@@ -59,8 +61,18 @@ export async function openIssue(id, { onChange } = {}) {
     const subInput = h('input', { placeholder: 'Add subtask and press Enter', onkeydown: async (e) => { if (e.key === 'Enter' && e.target.value.trim()) { await api.post(`/api/projects/${proj.id}/issues`, { title: e.target.value, parent_id: i.id }); close(); openIssue(i.id, { onChange }); onChange?.(); } } });
     const timeH = h('input', { type: 'number', step: 0.25, min: 0, placeholder: 'hours', style: { width: '90px' } });
     const act = h('div', { class: 'small muted' }, data.activity.slice(0, 8).map((a) => h('div', null, `${ago(a.created_at)} · ${a.action}${a.action === 'updated' ? ' ' + Object.keys(a.detail || {}).join(', ') : ''}`)));
+    const reopen = () => { close(); openIssue(i.id, { onChange }); };
+    const linkName = (l) => ({ blocks: l.incoming ? 'blocked by' : 'blocks', duplicates: l.incoming ? 'duplicated by' : 'duplicates', relates: 'relates to' }[l.kind]);
+    const links = h('div', null, data.links.map((l) => h('div', { class: 'row small', style: { padding: '2px 0' } }, h('span', { class: 'pill' }, linkName(l)), h('span', { class: 'mono muted' }, l.other.key), h('a', { class: 'grow', href: `#/issue/${l.other.id}`, onclick: close }, l.other.title),
+      guest ? null : h('button', { class: 'btn sm ghost', title: 'Remove link', onclick: async () => { try { await api.del(`/api/links/${l.id}`); reopen(); } catch (e) { toast(e.message, 'error'); } } }, '✕'))));
+    const linkKind = select([['blocks', 'blocks'], ['relates', 'relates to'], ['duplicates', 'duplicates']], 'blocks', { style: { width: '130px' } });
+    const linkKey = h('input', { placeholder: `Task key, e.g. ${proj.key}-1, then Enter`, onkeydown: async (e) => {
+      if (e.key !== 'Enter' || !e.target.value.trim()) return;
+      try { const other = (await api.get(`/api/issues/by-key/${encodeURIComponent(e.target.value.trim().toUpperCase())}`)).issue; await api.post(`/api/issues/${i.id}/links`, { toId: other.id, kind: linkKind.value }); reopen(); } catch (er) { toast(er.message, 'error'); }
+    } });
     mount(box, h('div', { class: 'row' }, h('span', { class: 'pill mono' }, i.key), h('span', { class: 'pill' }, i.kind), h('div', { class: 'spacer' }),
       h('button', { class: 'btn sm', onclick: () => { navigator.clipboard?.writeText(`${location.origin}/#/issue/${i.id}`); toast('Link copied'); } }, '🔗 Copy link'),
+      guest ? null : h('button', { class: 'btn sm', onclick: () => sendToDiscord(i) }, 'Send to Discord'),
       guest ? null : h('button', { class: 'btn sm danger', onclick: async () => { if (confirm('Delete this task?')) { try { await api.del(`/api/issues/${i.id}`); close(); onChange?.(); } catch (e) { toast(e.message, 'error'); } } } }, 'Delete'),
       h('button', { class: 'btn sm', onclick: close }, '✕')),
       title,
@@ -68,9 +80,11 @@ export async function openIssue(id, { onChange } = {}) {
         h('div', { class: 'grow col' }, h('h3', null, 'Description'), desc, h('div', { class: 'small muted' }, 'Markdown · paste screenshots / drop videos · @mention teammates · #KEY-12 links'),
           h('h3', null, 'Preview'), md(i.description || '_No description_'),
           h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'Attachments'), h('button', { class: 'btn sm', onclick: () => picker.click() }, '＋ Add file'), picker), files,
-          h('h3', null, 'Subtasks'), subs, guest ? null : subInput, comments.el),
+          h('h3', null, 'Subtasks'), subs, guest ? null : subInput,
+          h('h3', null, 'Linked tasks'), links, guest ? null : h('div', { class: 'row' }, linkKind, linkKey), comments.el),
         h('div', { style: { width: '230px', flex: 'none' }, class: 'col' },
           sel('Status', proj.statuses.map((s) => [s.id, s.name]), i.status, 'status'), sel('Priority', PRIORITIES, i.priority, 'priority'), sel('Assignee', memberOptions(), i.assignee_id, 'assignee_id'),
+          sel('Cycle', [['', '—'], ...cycles.map((c) => [c.id, c.name])], i.cycle_id, 'cycle_id'), sel('Milestone', [['', '—'], ...milestones.map((m) => [m.id, m.name])], i.milestone_id, 'milestone_id'),
           sel('Difficulty', DIFFICULTIES.map((d) => [d, d || '—']), i.difficulty, 'difficulty'), num('Story points', i.points, 'points'), num('Estimate (h)', i.estimate_h, 'estimate_h'),
           date('Start', i.start_date, 'start_date'), date('Due', i.due_date, 'due_date'), field('Labels', labels),
           field(`Time spent: ${i.spent_h || 0}h`, h('div', { class: 'row' }, timeH, h('button', { class: 'btn sm', onclick: async () => { if (!timeH.value) return; try { await api.post(`/api/issues/${i.id}/time`, { hours: Number(timeH.value) }); toast('Time logged'); close(); openIssue(i.id, { onChange }); } catch (e) { toast(e.message, 'error'); } } }, 'Log'))),

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Friday MCP server (stdio). Lets Claude Desktop / Claude Code operate Friday.
-//   FRIDAY_URL   (default http://localhost:3000)
+//   FRIDAY_URL   (default http://localhost:3023)
 //   FRIDAY_TOKEN personal access token from Friday > Settings > API tokens
 // Newline-delimited JSON-RPC 2.0 (MCP stdio transport). No dependencies on purpose.
 import readline from 'node:readline';
 import { toolList, callTool } from './tools.js';
 
-const BASE = (process.env.FRIDAY_URL || 'http://localhost:3000').replace(/\/$/, '');
+const BASE = (process.env.FRIDAY_URL || 'http://localhost:3023').replace(/\/$/, '');
 const TOKEN = process.env.FRIDAY_TOKEN || '';
 const PROTOCOL = '2025-06-18';
 

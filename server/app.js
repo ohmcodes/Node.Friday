@@ -7,6 +7,9 @@ import { ROOT, config } from './libs/config.js';
 import { openDb } from './libs/db.js';
 import { attachUser } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
+import { claudeRoutes } from './functions/claude-page.js';
+import { shareRoutes } from './functions/share.js';
+import adminRoutes from './routes/admin.js';
 import { wireAutomations, wireWebhooks } from './functions/automations.js';
 import { startScheduler } from './functions/scheduler.js';
 
@@ -27,16 +30,23 @@ export async function createApp() {
   app.use(attachUser);
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'friday', version: '0.1.0' }));
+  app.use('/api/admin', adminRoutes); // own cookie, own checks; must stay ahead of the read-only guard
+  app.use('/api', (req, res, next) => {
+    if (!req.readOnly || ['GET', 'HEAD'].includes(req.method) || req.path === '/auth/logout') return next();
+    res.status(403).json({ error: 'Viewing as another user is read-only' });
+  });
   app.use('/api/auth', authRoutes);
 
   // Auto-mount every other router in server/routes (each default-exports an express Router).
   const dir = path.join(ROOT, 'server', 'routes');
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'auth.js').sort()) {
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'auth.js' && x !== 'admin.js').sort()) {
     const mod = await import(pathToFileURL(path.join(dir, f)).href);
     app.use('/api', mod.default);
   }
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
+  claudeRoutes(app);
+  shareRoutes(app);
   app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
   app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
 

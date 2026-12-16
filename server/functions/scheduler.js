@@ -3,6 +3,7 @@ import { sendMail } from '../libs/mailer.js';
 import { notify, esc } from './notify.js';
 import { config } from '../libs/config.js';
 import { categoryOf } from './issues.js';
+import { backupIfDue } from './backup.js';
 
 const flagged = (key) => !!get('SELECT 1 FROM scheduled_flags WHERE key=?', key);
 const flag = (key) => run('INSERT OR IGNORE INTO scheduled_flags(key,at) VALUES(?,?)', key, now());
@@ -51,7 +52,7 @@ export async function runDigests(at = new Date()) {
 }
 
 export function startScheduler(everyMs = 10 * 60 * 1000) {
-  const tick = () => { runDueSoon().catch((e) => console.error('[scheduler] due', e.message)); runDigests().catch((e) => console.error('[scheduler] digest', e.message)); };
+  const tick = () => { runDueSoon().catch((e) => console.error('[scheduler] due', e.message)); runDigests().catch((e) => console.error('[scheduler] digest', e.message)); try { backupIfDue(); } catch (e) { console.error('[scheduler] backup', e.message); } };
   setTimeout(tick, 15000).unref();
   return setInterval(tick, everyMs).unref();
 }
