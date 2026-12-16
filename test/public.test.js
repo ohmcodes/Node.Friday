@@ -102,7 +102,7 @@ test('task.md import: preview, create, then only file changes move tasks', async
   assert.equal((await u.c.post(`/api/projects/${p.id}/tasksmd/import`, { content: v1 })).data.created, 3);
   const list = async () => (await u.c.get(`/api/projects/${p.id}/issues`)).data.issues;
   const two = (await list()).find((i) => i.title === 'Two');
-  await u.c.patch(`/api/issues/${two.id}`, { status: 'review' }); // moved by hand in Friday
+  await u.c.patch(`/api/issues/${two.id}`, { status: 'review' }); // moved by hand in Friyay
   const again = (await u.c.post(`/api/projects/${p.id}/tasksmd/import`, { content: v1.replace('[ ] One\n', '[x] One\n') })).data;
   assert.deepEqual([again.created, again.updated, again.unchanged], [0, 1, 2]);
   const after_ = await list();

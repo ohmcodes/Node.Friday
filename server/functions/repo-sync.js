@@ -1,4 +1,4 @@
-// Link a repository to a project and turn its task markdown into tasks. Syncing is one way (file → Friday).
+// Link a repository to a project and turn its task markdown into tasks. Syncing is one way (file → Friyay).
 import { get, all, run, uid, now, json } from '../libs/db.js';
 import { config } from '../libs/config.js';
 import { createIssue, updateIssue, ValidationError } from './issues.js';
@@ -73,7 +73,7 @@ export function previewImport(project, content) {
 
 /**
  * Create new tasks and move the ones whose box changed in the file since the last sync. A status you changed inside
- * Friday stays unless the file changes too.
+ * Friyay stays unless the file changes too.
  */
 export function applyImport(project, userId, content, file = 'task.md') {
   const preview = previewImport(project, content);

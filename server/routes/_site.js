@@ -31,7 +31,7 @@ r.post('/contact', rateLimit({ windowMs: 10 * 60000, max: 5 }), async (req, res)
   if (human) return res.status(human.status).json({ error: human.error });
   // The subject is fixed text: the mail template puts it into HTML as is.
   const sent = await sendMail({
-    to: config.contactEmail || 'maintainer@localhost', replyTo: email, subject: `Friday contact form: ${topic}`,
+    to: config.contactEmail || 'maintainer@localhost', replyTo: email, subject: `Friyay contact form: ${topic}`,
     html: `<p><b>From:</b> ${esc(name)} (${esc(email)})</p><p style="white-space:pre-wrap">${esc(message)}</p>`,
   });
   // With SMTP set up, only a real delivery counts. Without it (development) the outbox copy is the delivery.

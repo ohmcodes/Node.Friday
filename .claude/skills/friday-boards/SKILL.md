@@ -1,21 +1,21 @@
 ---
 name: friday-boards
-description: Create and edit boards in the Friday app - whiteboard, flowchart, storyboard, mind map, level flow - with sticky notes, shapes, shot frames, images and connectors, and turn them into tasks. Use when the user asks to put something on a Friday board, draw a flow or storyboard in Friday, brainstorm onto sticky notes, or add an image or note to a board.
+description: Create and edit boards in the Friyay app - whiteboard, flowchart, storyboard, mind map, level flow - with sticky notes, shapes, shot frames, images and connectors, and turn them into tasks. Use when the user asks to put something on a Friyay board, draw a flow or storyboard in Friyay, brainstorm onto sticky notes, or add an image or note to a board.
 ---
 
-# Friday boards
+# Friyay boards
 
-Drive the running Friday server with `friday_boards.py` (Python standard library only). It ships next to this file
-when installed globally; inside the Friday repo it is `plugins/python/friday_boards.py`.
+Drive the running Friyay server with `friday_boards.py` (Python standard library only). It ships next to this file
+when installed globally; inside the Friyay repo it is `plugins/python/friday_boards.py`.
 
 If `boards_*` or `friday_*` MCP tools are already connected, use those instead of the command line.
 
 ## Setup check
 
 - `FRIDAY_URL` defaults to `http://localhost:3023`.
-- `FRIDAY_TOKEN` must be set. If it is missing, ask the user to create one in Friday under Settings > Claude & API
+- `FRIDAY_TOKEN` must be set. If it is missing, ask the user to create one in Friyay under Settings > Claude & API
   and set it as an environment variable themselves. Never print it or write it into a file in a repository.
-- Do not start a second server. If Friday is unreachable, tell the user.
+- Do not start a second server. If Friyay is unreachable, tell the user.
 
 ## Use
 
@@ -30,8 +30,8 @@ For anything beyond a few items, write a short script and use `build_board`, whi
 
 ```python
 import sys; sys.path.insert(0, "plugins/python")
-from friday_boards import Friday
-f = Friday()
+from friday_boards import Friyay
+f = Friyay()
 ws = f.list_workspaces()[0]["id"]
 board = f.create_board(ws, "Onboarding flow", kind="flowchart")["board"]
 f.build_board(board["id"],

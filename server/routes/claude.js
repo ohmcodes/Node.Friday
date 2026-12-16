@@ -43,7 +43,7 @@ r.delete('/claude/key', ownSession, (req, res) => {
 
 /**
  * In-app Claude panel: a small tool-use loop against the Anthropic Messages API.
- * Tools run as the signed-in user by calling Friday's own REST API with the caller's credentials.
+ * Tools run as the signed-in user by calling Friyay's own REST API with the caller's credentials.
  */
 r.post('/workspaces/:wid/claude', requireWorkspace('member'), async (req, res) => {
   const apiKey = keyOf(req.user);
@@ -64,7 +64,7 @@ r.post('/workspaces/:wid/claude', requireWorkspace('member'), async (req, res) =
   const ws = get('SELECT * FROM workspaces WHERE id=?', req.workspaceId);
   const members = all('SELECT u.id,u.name FROM members m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=?', req.workspaceId);
   const projects = all('SELECT id,name,key FROM projects WHERE workspace_id=? AND archived=0', req.workspaceId);
-  const system = `You are Claude inside Friday, a work OS for game studios and web teams. You act on the user's behalf using tools. Be concise.\nWorkspace: ${ws.name} (id ${ws.id}). Current user: ${req.user.name} (id ${req.user.id}).\nMembers: ${members.map((m) => `${m.name}=${m.id}`).join(', ')}\nProjects: ${projects.map((p) => `${p.key}:${p.name}=${p.id}`).join(', ')}\nAfter creating something notable, call friday_open_in_app so the user sees it.`;
+  const system = `You are Claude inside Friyay, a work OS for game studios and web teams. You act on the user's behalf using tools. Be concise.\nWorkspace: ${ws.name} (id ${ws.id}). Current user: ${req.user.name} (id ${req.user.id}).\nMembers: ${members.map((m) => `${m.name}=${m.id}`).join(', ')}\nProjects: ${projects.map((p) => `${p.key}:${p.name}=${p.id}`).join(', ')}\nAfter creating something notable, call friday_open_in_app so the user sees it.`;
   const anthropicTools = tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
   const messages = history.map((m) => ({ role: m.role, content: m.content }));
   const toolCalls = [];

@@ -1,5 +1,5 @@
 // Limits for a public sign-up form. Counts live in the database so a restart does not reset them.
-// req.ip is only the real client address when TRUST_PROXY matches the proxy in front of Friday.
+// req.ip is only the real client address when TRUST_PROXY matches the proxy in front of Friyay.
 import { get, run, now } from '../libs/db.js';
 import { config } from '../libs/config.js';
 import { sha256 } from '../libs/security.js';

@@ -37,7 +37,7 @@ function mcpSession(token) {
   return { rpc, call, close: () => child.kill() };
 }
 
-test('MCP stdio: initialize, list tools, drive Friday end to end', async () => {
+test('MCP stdio: initialize, list tools, drive Friyay end to end', async () => {
   const tok = (await a.c.post('/api/auth/tokens', { name: 'claude-desktop' })).data.token;
   const m = mcpSession(tok);
   const init = await m.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });

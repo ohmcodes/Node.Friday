@@ -30,7 +30,7 @@ export const config = {
     port: Number(e.SMTP_PORT || 587),
     user: e.SMTP_USER || '',
     pass: e.SMTP_PASS || '',
-    from: e.SMTP_FROM || 'Friday <no-reply@friday.local>',
+    from: e.SMTP_FROM || 'Friyay <no-reply@friday.local>',
   },
   // Where the landing page's contact form is delivered. Never sent to the browser.
   contactEmail: e.CONTACT_EMAIL || (String(e.SMTP_USER || '').includes('@') ? e.SMTP_USER : ''),

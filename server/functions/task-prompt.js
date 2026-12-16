@@ -1,6 +1,6 @@
-// The prompt users paste into another LLM to get a task.md Friday reads cleanly. Keep it in step with
+// The prompt users paste into another LLM to get a task.md Friyay reads cleanly. Keep it in step with
 // server/libs/taskmd.js (test/repo.test.js parses the example below) and docs/TASK_MD_PROMPT.md.
-export const TASK_MD_PROMPT = `You are preparing a task.md file for Friday, a project tracker. Read this repository
+export const TASK_MD_PROMPT = `You are preparing a task.md file for Friyay, a project tracker. Read this repository
 (code, README, docs, open TODO/FIXME comments, recent git history) and write task.md in the repository root.
 Output only the file.
 
@@ -22,7 +22,7 @@ FORMAT
 
 RULES
 - Titles are short, start with a verb and are unique. Do not renumber or reword existing tasks:
-  Friday matches them by title when the file is synced again.
+  Friyay matches them by title when the file is synced again.
 - Mark as [x] only what you verified is finished in the code. If unsure, leave [ ] and say what to check.
 - Do not invent features, dates or owners. Aim for tasks of at most a day or two; split bigger ones.
 

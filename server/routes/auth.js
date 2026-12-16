@@ -49,7 +49,7 @@ function takePending(token, kind) {
 async function sendVerification(user) {
   const token = makePending('verify', user.id);
   const url = `${config.baseUrl}/#/verify/${token}`;
-  const sent = await sendMail({ to: user.email, subject: 'Verify your Friday email', html: `<p>Hi ${esc(user.name)}, confirm your email to finish setting up Friday.</p><p><a href="${url}" style="color:#a78bfa">Verify email</a></p><p>The link is valid for 24 hours.</p>` });
+  const sent = await sendMail({ to: user.email, subject: 'Verify your Friyay email', html: `<p>Hi ${esc(user.name)}, confirm your email to finish setting up Friyay.</p><p><a href="${url}" style="color:#a78bfa">Verify email</a></p><p>The link is valid for 24 hours.</p>` });
   // Without SMTP nothing reaches an inbox: print the link so local development is not stuck.
   if (sent.outbox && !config.smtp.host && !['production', 'test'].includes(process.env.NODE_ENV)) console.log(`[mail] SMTP not configured. Verification link for ${user.email}: ${url}`);
   return { token, delivered: !!sent.delivered };
@@ -82,7 +82,7 @@ r.post('/register', limiter, async (req, res) => {
   const id = uid(), display = name.trim().slice(0, 80);
   run('INSERT INTO users(id,email,name,pass_hash,created_at) VALUES(?,?,?,?,?)', id, lower, display, hashPassword(password), now());
   recordSignup(req.ip);
-  alertMaintainer(`New Friday account: ${display} (${lower})`);
+  alertMaintainer(`New Friyay account: ${display} (${lower})`);
   let ws = null;
   if (inv) {
     addMember(inv.workspace_id, id, inv.role);
@@ -141,7 +141,7 @@ r.post('/login/sms-code', limiter, async (req, res) => {
   if (locked('smssend:' + user.id, 5)) return res.status(429).json({ error: 'Too many codes requested' });
   failed('smssend:' + user.id);
   makePendingCode(user.id, code);
-  await sendSms(user.phone, `Your Friday login code is ${code}`);
+  await sendSms(user.phone, `Your Friyay login code is ${code}`);
   res.json({ ok: true });
 });
 function makePendingCode(userId, code) {
@@ -197,7 +197,7 @@ r.post('/forgot', limiter, async (req, res) => {
   let tok;
   if (user) {
     tok = makePending('reset', user.id, {}, 1000 * 60 * 60);
-    await sendMail({ to: user.email, subject: 'Reset your Friday password', html: `<p><a href="${config.baseUrl}/#/reset/${tok}" style="color:#a78bfa">Choose a new password</a> (valid for 1 hour).</p>` });
+    await sendMail({ to: user.email, subject: 'Reset your Friyay password', html: `<p><a href="${config.baseUrl}/#/reset/${tok}" style="color:#a78bfa">Choose a new password</a> (valid for 1 hour).</p>` });
   }
   res.json({ ok: true, ...(process.env.NODE_ENV === 'test' && tok ? { _resetToken: tok } : {}) }); // never reveal whether the email exists
 });
@@ -246,7 +246,7 @@ r.post('/phone/send', limiter, requireAuth, async (req, res) => {
   const code = code6();
   run("DELETE FROM pending WHERE kind='phone' AND user_id=?", req.user.id);
   run('INSERT INTO pending(token,kind,user_id,data,expires) VALUES(?,?,?,?,?)', sha256(req.user.id + code), 'phone', req.user.id, '{}', now() + 10 * 60000);
-  await sendSms(req.user.phone, `Friday verification code: ${code}`);
+  await sendSms(req.user.phone, `Friyay verification code: ${code}`);
   res.json({ ok: true });
 });
 r.post('/phone/verify', limiter, requireAuth, (req, res) => {

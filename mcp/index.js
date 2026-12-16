@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Friday MCP server (stdio). Lets Claude Desktop / Claude Code operate Friday.
+// Friyay MCP server (stdio). Lets Claude Desktop / Claude Code operate Friyay.
 //   FRIDAY_URL   (default http://localhost:3023)
-//   FRIDAY_TOKEN personal access token from Friday > Settings > API tokens
+//   FRIDAY_TOKEN personal access token from Friyay > Settings > API tokens
 // Newline-delimited JSON-RPC 2.0 (MCP stdio transport). No dependencies on purpose.
 import readline from 'node:readline';
 import { toolList, callTool } from './tools.js';
@@ -28,11 +28,11 @@ export async function handle(msg, apiFn = api) {
   const err = (code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
   switch (method) {
     case 'initialize':
-      return ok({ protocolVersion: params?.protocolVersion || PROTOCOL, capabilities: { tools: {} }, serverInfo: { name: 'friday', version: '0.1.0' }, instructions: 'Friday is a studio task/board/chat tool. Call friday_whoami first to get workspace ids. Prefer friday_open_in_app after creating things.' });
+      return ok({ protocolVersion: params?.protocolVersion || PROTOCOL, capabilities: { tools: {} }, serverInfo: { name: 'friday', version: '0.1.0' }, instructions: 'Friyay is a studio task/board/chat tool. Call friday_whoami first to get workspace ids. Prefer friday_open_in_app after creating things.' });
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: toolList() });
     case 'tools/call': {
-      if (!TOKEN && apiFn === api) return ok({ content: [{ type: 'text', text: 'FRIDAY_TOKEN is not set. Create a token in Friday (Settings > API tokens) and add it to the MCP server env.' }], isError: true });
+      if (!TOKEN && apiFn === api) return ok({ content: [{ type: 'text', text: 'FRIDAY_TOKEN is not set. Create a token in Friyay (Settings > API tokens) and add it to the MCP server env.' }], isError: true });
       const r = await callTool(params?.name, params?.arguments, apiFn);
       return ok({ content: [{ type: 'text', text: r.text }], isError: r.isError });
     }

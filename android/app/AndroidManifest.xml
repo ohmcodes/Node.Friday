@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Cleartext is allowed here so a LAN test server works; MainActivity refuses http for public hosts. -->
     <application
-        android:label="Friday"
+        android:label="Friyay"
         android:icon="@drawable/icon"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"

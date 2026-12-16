@@ -1,6 +1,6 @@
 # Project instructions (Friday-enabled)
 
-This project tracks work in **Friday** (MCP server `friday`). Project key: `GAME` (replace), project id: `<paste id>`.
+This project tracks work in **Friyay** (MCP server `friday`). Project key: `GAME` (replace), project id: `<paste id>`.
 
 ## Workflow
 - Before starting, find the task: `friday_search` / `friday_get_issue GAME-12`. If none exists, `friday_create_issue` first.

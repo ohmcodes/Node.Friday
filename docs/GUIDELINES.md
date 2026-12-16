@@ -61,7 +61,7 @@ Add to this file whenever a non-obvious decision is made. Newest at the bottom o
 ## Public-server decisions
 - **Admin is not a role.** It has its own key, TOTP and cookie so that no bug in workspace roles can grant it. View-as sets a second cookie that only works beside the admin cookie, and writes are refused in one place (`app.js`, plus the WebSocket hub).
 - **Sign-up counters live in SQLite**, hashed by address, so restarts do not reset limits.
-- **task.md sync is one way** and keyed by title path (`issues.custom.src`). Only a change in the file moves a task, so work done in Friday is not overwritten.
+- **task.md sync is one way** and keyed by title path (`issues.custom.src`). Only a change in the file moves a task, so work done in Friyay is not overwritten.
 - **Repository fetching talks to one host only** (`GITHUB_API_URL`): no user-supplied URL is ever requested. Local folders are read by the browser, never by the server.
 - **Ports and timings are different things.** A project-wide replace of `3000` once changed the TOTP step (`30000`). Replace ports by key (`PORT`, `localhost:`), not by number.
 
@@ -87,6 +87,9 @@ Add to this file whenever a non-obvious decision is made. Newest at the bottom o
 - Shared boards are rendered to an image on the server, so a visitor gets no API access and no app code. Only board
   uploads are inlined; `share_token` is stripped from every other board response.
 - The Android app is a WebView on purpose: one code base. It has no push; that would need Firebase and a server sender.
+- The product was renamed from Friday to Friyay! in what people see only. `FRIDAY_*` variables, `friday.db`, the Docker volume,
+  cookies, `fri_` tokens, tool and skill names, plugin class names and `X-Friday-*` headers keep the old name, because
+  renaming them would break existing installs, scripts and integrations.
 - `/` is the landing page and `/portal` the app. Mailed and stored links stay in the `/#/…` form: the hash never reaches the
   server, so the landing page forwards it (and the desktop and Android apps, which open the root) to `/portal`. Installed apps
   and links already sent keep working. Inside the app a click handler follows such links without a reload.

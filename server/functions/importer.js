@@ -1,4 +1,4 @@
-// Write parsed imports into Friday. Importing the same file twice skips what is already there.
+// Write parsed imports into Friyay. Importing the same file twice skips what is already there.
 import { get, all, run, uid, now, json } from '../libs/db.js';
 import { createIssue, ValidationError } from './issues.js';
 import { parseTasks, parseNotes, slackText } from '../libs/importers.js';
@@ -80,7 +80,7 @@ export function importNotes(workspaceId, userId, name, content) {
   return { boardId: id, notes: notes.length };
 }
 
-/** One Slack channel. Authors are kept as a name prefix, so nobody appears to have typed something in Friday. */
+/** One Slack channel. Authors are kept as a name prefix, so nobody appears to have typed something in Friyay. */
 export function importSlackChannel(workspaceId, userId, { channel, users = [], messages = [] }) {
   const name = String(channel || '').toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 60);
   if (!name) throw new ValidationError('Channel name required');

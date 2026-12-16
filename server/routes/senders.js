@@ -31,14 +31,14 @@ for (const [kind, store] of [['email', saveSmtp], ['sms', saveSms]]) {
 // Test sends only ever go to the owner who asked.
 r.post('/workspaces/:wid/senders/email/test', limiter, ...owner, handle(async (req, res) => {
   if (!hasOwnSmtp(req.workspaceId)) return res.status(409).json({ error: 'Save your email settings first' });
-  const out = await workspaceMail(req.workspaceId, { to: req.user.email, subject: 'Friday test email', html: '<p>Your workspace email settings work.</p>' });
+  const out = await workspaceMail(req.workspaceId, { to: req.user.email, subject: 'Friyay test email', html: '<p>Your workspace email settings work.</p>' });
   if (!out.delivered) return res.status(502).json({ error: 'The mail server refused it. Check the host, port, user, password and From address.' });
   res.json({ ok: true, to: req.user.email });
 }));
 r.post('/workspaces/:wid/senders/sms/test', limiter, ...owner, handle(async (req, res) => {
   if (!describeSenders(req.workspaceId).sms) return res.status(409).json({ error: 'Save your Twilio settings first' });
   if (!req.user.phone || !req.user.phone_verified) return res.status(409).json({ error: 'Verify your own phone number first (Settings → Security)' });
-  const out = await workspaceSms(req.workspaceId, req.user.phone, 'Friday test message');
+  const out = await workspaceSms(req.workspaceId, req.user.phone, 'Friyay test message');
   if (!out.delivered) return res.status(502).json({ error: 'Twilio refused it. Check the SID, token and From number.' });
   res.json({ ok: true });
 }));

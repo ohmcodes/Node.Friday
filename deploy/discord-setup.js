@@ -11,5 +11,5 @@ if (!adminBotConfigured()) {
 await discordRest(config.discordBotToken, 'PUT', `/applications/${config.discordAppId}/commands`, ADMIN_COMMANDS);
 console.log('Admin commands registered. New global commands can take a while to appear.\n');
 console.log(`1. Developer Portal > General Information > Interactions Endpoint URL:\n   ${config.baseUrl}/api/discord/interactions`);
-if (!config.baseUrl.startsWith('https://')) console.log('   Discord needs a public https address: set BASE_URL, deploy, and restart Friday before saving it.');
+if (!config.baseUrl.startsWith('https://')) console.log('   Discord needs a public https address: set BASE_URL, deploy, and restart Friyay before saving it.');
 console.log(`2. Add the bot to your own server:\n   ${inviteUrl(config.discordAppId)}`);

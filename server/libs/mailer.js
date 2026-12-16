@@ -19,9 +19,9 @@ function getTransport() {
 }
 
 const wrap = (title, html) => `<!doctype html><html><body style="margin:0;background:#0f1117;font-family:Segoe UI,Arial,sans-serif">
-<div style="max-width:560px;margin:0 auto;padding:24px"><div style="font-weight:700;font-size:20px;color:#a78bfa;margin-bottom:16px">Friday</div>
+<div style="max-width:560px;margin:0 auto;padding:24px"><div style="font-weight:700;font-size:20px;color:#a78bfa;margin-bottom:16px">Friyay!</div>
 <div style="background:#181b24;color:#e6e8ef;border-radius:12px;padding:24px"><h2 style="margin-top:0">${title}</h2>${html}</div>
-<p style="color:#7b8094;font-size:12px">You received this because of your notification settings in Friday.</p></div></body></html>`;
+<p style="color:#7b8094;font-size:12px">You received this because of your notification settings in Friyay.</p></div></body></html>`;
 
 /** Send an email. Without SMTP configured it is written to data/outbox (dev/test). */
 export async function sendMail({ to, subject, html, text, via, replyTo }) {

@@ -37,7 +37,7 @@ export async function connectBot(workspaceId, token) {
   if (!/^\d{5,25}$/.test(app?.id || '') || !/^[0-9a-f]{64}$/i.test(app.verify_key || '')) throw new ValidationError('Discord returned an unexpected answer');
   saveBot(workspaceId, { appId: app.id, publicKey: app.verify_key, token: seal(token) });
   await discordRest(token, 'PUT', `/applications/${app.id}/commands`, SLASH_COMMANDS);
-  // Discord pings the address before accepting it, so this only works when Friday is publicly reachable over https.
+  // Discord pings the address before accepting it, so this only works when Friyay is publicly reachable over https.
   let endpointSet = false;
   if (config.baseUrl.startsWith('https://')) {
     try { await discordRest(token, 'PATCH', '/applications/@me', { interactions_endpoint_url: endpointOf(workspaceId) }); endpointSet = true; } catch (e) { console.error('[discord]', e.message); }
@@ -55,7 +55,7 @@ export async function dmMember(workspaceId, userId, message) {
   return bot ? sendDm(bot.token, discordId, message) : false;
 }
 
-/** One-time code shown in Friday and typed into Discord. Only its hash is stored. */
+/** One-time code shown in Friyay and typed into Discord. Only its hash is stored. */
 export function newLinkCode(workspaceId, userId) {
   const code = randomToken(9).replace(/[^a-zA-Z0-9]/g, '').slice(0, 10);
   run('DELETE FROM discord_links WHERE (workspace_id=? AND user_id=?) OR expires<?', workspaceId, userId, now());
@@ -68,7 +68,7 @@ function link(workspaceId, discordId, code) {
   const recent = (failed.get(discordId) || []).filter((t) => now() - t < LINK_MINUTES * 60000);
   if (recent.length >= 5) return 'Too many wrong codes. Wait ten minutes.';
   const row = get('SELECT * FROM discord_links WHERE code_hash=? AND workspace_id=? AND expires>?', sha256(String(code || '')), workspaceId, now());
-  if (!row) { failed.set(discordId, [...recent, now()]); return 'That code is wrong or expired. Get a new one in Friday under Settings → Discord.'; }
+  if (!row) { failed.set(discordId, [...recent, now()]); return 'That code is wrong or expired. Get a new one in Friyay under Settings → Discord.'; }
   run('DELETE FROM discord_links WHERE code_hash=?', row.code_hash);
   run('INSERT OR REPLACE INTO discord_accounts(workspace_id,user_id,discord_id) VALUES(?,?,?)', workspaceId, row.user_id, discordId);
   return `Linked to ${get('SELECT name FROM users WHERE id=?', row.user_id).name}. Try /friday tasks.`;
@@ -146,7 +146,7 @@ export function handleInteraction(workspaceId, body) {
   // Membership is checked on every command, so a removed or banned member loses access at once.
   const user = get(`SELECT u.* FROM discord_accounts a JOIN users u ON u.id=a.user_id JOIN members m ON m.user_id=a.user_id AND m.workspace_id=a.workspace_id
     WHERE a.discord_id=? AND a.workspace_id=? AND u.banned_at IS NULL`, discordId, workspaceId);
-  if (!user || (config.requireEmailVerify && !user.email_verified)) return reply('Link your account first: in Friday open Settings → Discord, then run /friday link.');
+  if (!user || (config.requireEmailVerify && !user.email_verified)) return reply('Link your account first: in Friyay open Settings → Discord, then run /friday link.');
   if (sub.name === 'unlink') { unlinkAccount(workspaceId, user.id); return reply('Unlinked.'); }
   try {
     if (!Object.hasOwn(COMMANDS, sub.name)) return reply('Unknown command.');
@@ -162,9 +162,9 @@ const str = (name, description, required = true, extra = {}) => ({ type: 3, name
 const userOpt = (name, description, required = true) => ({ type: 6, name, description, required });
 const sub = (name, description, options = []) => ({ type: 1, name, description, options });
 export const SLASH_COMMANDS = [{
-  name: 'friday', description: 'Friday tasks', options: [
-    sub('link', 'Connect your Friday account', [str('code', 'Code from Friday, Settings > Discord')]),
-    sub('unlink', 'Disconnect your Friday account'),
+  name: 'friday', description: 'Friyay tasks', options: [
+    sub('link', 'Connect your Friyay account', [str('code', 'Code from Friyay, Settings > Discord')]),
+    sub('unlink', 'Disconnect your Friyay account'),
     sub('tasks', 'Your open tasks'),
     sub('view', 'Show a task', [str('task', 'Like GAME-12')]),
     sub('create', 'Create a task', [str('project', 'Project key, like GAME'), str('title', 'What needs doing'), userOpt('assignee', 'Who', false), str('priority', 'Priority', false, { choices: ['low', 'medium', 'high', 'urgent'].map((p) => ({ name: p, value: p })) })]),

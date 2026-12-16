@@ -66,5 +66,5 @@ api.get('/api/auth/config').then((cfg) => {
 fetch('/api/changelog').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
   $('#log').replaceChildren(md(d.markdown));
 }).catch(() => {
-  $('#log').innerHTML = '<p class="note">The changelog could not be loaded. <a href="https://github.com/ohmcodes/Node.Friday/blob/main/CHANGELOG.md" rel="noopener" target="_blank">Read it on GitHub ↗</a></p>';
+  $('#log').innerHTML = '<p class="note">The changelog could not be loaded. <a href="https://github.com/ohmcodes/Node.Friyay/blob/main/CHANGELOG.md" rel="noopener" target="_blank">Read it on GitHub ↗</a></p>';
 });

@@ -17,7 +17,7 @@ function login() {
   const key = h('input', { type: 'password', autocomplete: 'off' }), code = h('input', { inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: '6-digit code' }), err = h('div', { class: 'err' });
   const submit = async () => { try { await call('POST', '/login', { key: key.value, code: code.value }); await home(); } catch (e) { err.textContent = e.message; } };
   code.addEventListener('keydown', (e) => e.key === 'Enter' && submit());
-  mount(root, h('div', { class: 'card col', style: { maxWidth: '420px', margin: '10vh auto', gap: '12px' } }, h('h1', null, '◆ Friday admin'), field('Deploy key', key), field('Authenticator code', code), err, h('button', { class: 'btn primary', onclick: submit }, 'Sign in')));
+  mount(root, h('div', { class: 'card col', style: { maxWidth: '420px', margin: '10vh auto', gap: '12px' } }, h('h1', null, 'Friyay! admin'), field('Deploy key', key), field('Authenticator code', code), err, h('button', { class: 'btn primary', onclick: submit }, 'Sign in')));
   key.focus();
 }
 
@@ -25,7 +25,7 @@ async function home(q = '') {
   const [o, { users }] = await Promise.all([call('GET', '/overview'), call('GET', `/users?q=${encodeURIComponent(q)}`)]);
   const search = h('input', { placeholder: 'Search name or email, then Enter', value: q, onkeydown: (e) => e.key === 'Enter' && run(() => home(e.target.value)) });
   mount(root,
-    h('div', { class: 'row' }, h('h1', { class: 'grow' }, 'Friday admin'), h('button', { class: 'btn', onclick: () => run(async () => { await call('POST', '/logout'); login(); }) }, 'Sign out')),
+    h('div', { class: 'row' }, h('h1', { class: 'grow' }, 'Friyay! admin'), h('button', { class: 'btn', onclick: () => run(async () => { await call('POST', '/logout'); login(); }) }, 'Sign out')),
     h('p', null, `${o.users} users (${o.signups24h} new today, ${o.banned} banned) · ${o.workspaces} workspaces · ${o.uploads} uploads, ${mb(o.uploadBytes)}`),
     search,
     table(['User', 'Joined', 'Last seen', 'Uploads', 'Today (files / messages / tasks)', 'Flags', ''], users.map((u) => [

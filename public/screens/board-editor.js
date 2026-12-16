@@ -74,7 +74,7 @@ export async function render(root, { params }) {
           choice('public', 'Public', 'Same, and search engines may list it if the link is posted somewhere.'),
           url ? h('div', { class: 'col' }, h('div', { class: 'row' }, h('code', { class: 'card mono small grow', style: { wordBreak: 'break-all' } }, url), h('button', { class: 'btn sm', onclick: () => navigator.clipboard?.writeText(url).then(() => toast('Copied')) }, 'Copy')),
             h('div', { class: 'row' }, h('a', { class: 'btn sm', href: url, target: '_blank', rel: 'noopener' }, 'Open'), h('button', { class: 'btn sm', title: 'The old link stops working', onclick: () => set(s.mode, true) }, 'New link')),
-            /^(localhost|127\.)/.test(location.hostname) ? h('p', { class: 'small muted' }, 'This address only works on this computer. Open Friday at your public address to copy a link others can use.') : null) : null));
+            /^(localhost|127\.)/.test(location.hostname) ? h('p', { class: 'small muted' }, 'This address only works on this computer. Open Friyay at your public address to copy a link others can use.') : null) : null));
       };
       paint();
     });

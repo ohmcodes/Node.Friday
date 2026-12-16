@@ -1,4 +1,4 @@
-# Running Friday in public: maintainer guide
+# Running Friyay in public: maintainer guide
 
 ## Maintainer console (`/admin`)
 
@@ -7,7 +7,7 @@ user account cannot reach it. It stays off until both values are set.
 
 1. `node deploy/admin-setup.js` prints `ADMIN_KEY` and `ADMIN_TOTP_SECRET`.
 2. Put both lines in `.env` (never commit them) and add the secret to your authenticator app.
-3. Restart Friday and open `<BASE_URL>/admin`.
+3. Restart Friyay and open `<BASE_URL>/admin`.
 
 | You can | Notes |
 |---|---|
@@ -31,7 +31,7 @@ BASE_URL=https://your.domain
 APP_SECRET=<long random string>
 TRUST_PROXY=1                 # exactly the number of proxies in front, or IP limits can be bypassed
 REQUIRE_EMAIL_VERIFY=true     # only after SMTP works
-SMTP_HOST=...  SMTP_PORT=587  SMTP_USER=...  SMTP_PASS=...  SMTP_FROM=Friday <no-reply@your.domain>
+SMTP_HOST=...  SMTP_PORT=587  SMTP_USER=...  SMTP_PASS=...  SMTP_FROM=Friyay <no-reply@your.domain>
 ```
 
 (One setting per line in the real file.) Check mail with `node deploy/test-email.js you@example.com`. Set SPF, DKIM
@@ -70,7 +70,7 @@ It cannot ban or delete; use the console for that.
 
 ## Backups, CAPTCHA, upload scanning
 - **Backups** run every `BACKUP_EVERY_HOURS` (24) into `BACKUP_DIR` (default `data/backups`), keeping `BACKUP_KEEP` (7).
-  Run one now with `node deploy/backup.js`. Restore: stop Friday, copy `friday.db` and `uploads/` back, remove any
+  Run one now with `node deploy/backup.js`. Restore: stop Friyay, copy `friday.db` and `uploads/` back, remove any
   `friday.db-wal` / `-shm`, start. Copy the folder off the machine too: a backup on the same disk does not survive it.
   Deleted users' data stays in old snapshots until they rotate out.
 - **CAPTCHA**: create a free Cloudflare Turnstile widget for your domain and set `TURNSTILE_SITE_KEY` and

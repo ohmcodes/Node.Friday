@@ -71,7 +71,7 @@ export function buildShell() {
   const projects = state.projects.map((p) => navItem(p.type === 'web' ? '🌐' : p.type === 'art' ? '🎨' : '🎮', p.name, `/project/${p.id}`));
   const unreadBadge = h('span', { class: 'badge', id: 'notif-badge', style: { display: 'none' } }, '0');
   const side = h('nav', { class: 'side' },
-    h('div', { class: 'brand' }, '◆ Friday'), wsSelect,
+    h('div', { class: 'brand' }, h('img', { src: '/img/logo.svg', alt: '', width: 22, height: 22, style: { verticalAlign: 'middle', marginRight: '8px' } }), 'Friyay!'), wsSelect,
     navItem('🏠', 'Dashboard', '/'), navItem('💬', 'Chat', '/chat', h('span', { class: 'badge', id: 'chat-badge', style: { display: 'none' } })),
     navItem('🧭', 'Boards', '/boards'), navItem('📄', 'Docs', '/docs'),
     h('div', { class: 'sec' }, 'Projects'), ...projects,

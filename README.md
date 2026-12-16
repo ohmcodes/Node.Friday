@@ -1,8 +1,14 @@
-# ◆ Friday
+# <img src="public/img/logo.svg" alt="" width="40" align="top"> Friyay!
 
-**One workspace for game studios and web teams** — tasks & sprints (Plane/ClickUp), infinite boards, flowcharts & storyboards (Miro), team chat (Slack) — with **Claude built in**: chat with Claude Desktop and it works inside Friday, live.
+**One workspace for game studios and web teams** — tasks & sprints (Plane/ClickUp), infinite boards, flowcharts & storyboards (Miro), team chat (Slack) — with **Claude built in**: chat with Claude Desktop and it works inside Friyay, live.
 
 Runs as a **web app**, a **Windows desktop app** (Electron), or in **Docker**. Plugins for **Unity**, **Unreal Engine 5**, **Blender** and **any website**.
+
+![Friyay! task board for a game project](public/img/screen-tasks.png)
+
+| Boards | Chat | Dashboard |
+| --- | --- | --- |
+| ![Boss fight flowchart](public/img/screen-board.png) | ![Team chat](public/img/screen-chat.png) | ![Dashboard](public/img/screen-dashboard.png) |
 
 ## Highlights
 - **Work management:** custom statuses (game presets: Concept → Greybox → Production → Polish → QA → Shipped), cycles/sprints, milestones, roadmap/timeline/calendar/kanban/list, difficulty (XS–XL) + story points + estimates, time tracking, blockers, subtasks, automations, webhooks.
@@ -30,10 +36,12 @@ Tests: `npm test`.
 Without SMTP/Twilio configured, emails and texts are written to `data/outbox/` so everything works offline.
 
 ## Landing page
-`/` is the public page, `/portal` is the app and `/admin` is the maintainer console. Old `/#/…` links and the desktop and Android apps are passed on to `/portal`. Set `CONTACT_EMAIL` in `.env` to choose where the contact form is delivered.
+`/` is the public page, `/portal` is the app and `/admin` is the maintainer console. Old `/#/…` links and the desktop and Android apps are passed on to `/portal`.
+
+Pasting the address into Discord or social media shows a preview image. That needs `BASE_URL` set to your public https address. Set `CONTACT_EMAIL` in `.env` to choose where the contact form is delivered.
 
 ## Connect Claude Desktop
-1. In Friday: **Settings → Claude & API → Create token**.
+1. In Friyay: **Settings → Claude & API → Create token**.
 2. Add the MCP server (see `docs/CLAUDE_INTEGRATION.md`).
 3. Ask Claude: *“Create a flowchart for the boss fight, then turn each step into tasks and open it.”*
 

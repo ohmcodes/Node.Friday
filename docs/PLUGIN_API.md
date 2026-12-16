@@ -1,6 +1,6 @@
 # Plugin / integration API
 
-All plugins use the normal REST API with a **personal access token** (`Authorization: Bearer fri_…`). Create one in Friday → Settings → Claude & API. A token acts as its owner, so use a dedicated account/role for shared build machines. JSON in, JSON out; errors are `{ "error": "message" }`.
+All plugins use the normal REST API with a **personal access token** (`Authorization: Bearer fri_…`). Create one in Friyay → Settings → Claude & API. A token acts as its owner, so use a dedicated account/role for shared build machines. JSON in, JSON out; errors are `{ "error": "message" }`.
 
 | Need | Call |
 |---|---|
@@ -22,20 +22,20 @@ All plugins use the normal REST API with a **personal access token** (`Authoriza
 
 ## Unity (`plugins/unity`)
 Install via *Package Manager → Add package from disk → plugins/unity/package.json* (or a git URL with `?path=/plugins/unity`).
-1. `Assets → Create → Friday → Settings` (URL, token, project id). **Do not commit the token**; add the asset to `.gitignore`.
-2. `Window → Friday`: list/create tasks, report a bug with a screenshot.
+1. `Assets → Create → Friyay → Settings` (URL, token, project id). **Do not commit the token**; add the asset to `.gitignore`.
+2. `Window → Friyay`: list/create tasks, report a bug with a screenshot.
 3. Add `FridayBugReporter` to a bootstrap object for in-game reports (F8 by default; log + screenshot + scene + platform attached).
 4. `FridayBuildHook` posts every build result automatically; failed builds notify admins and open a bug.
 
 ## Unreal Engine 5 (`plugins/unreal`)
-Copy `plugins/unreal` to `<Project>/Plugins/Friday`, regenerate project files, build. Project Settings → Plugins → Friday: URL, token, project id.
-- Blueprint: *Get Game Instance Subsystem → Friday Subsystem → Report Bug / Create Task / Report Build*.
-- Console: `Friday.Bug "Title" "details"`, `Friday.Task "Title"`, `Friday.Build passed "notes"`.
+Copy `plugins/unreal` to `<Project>/Plugins/Friday`, regenerate project files, build. Project Settings → Plugins → Friyay: URL, token, project id.
+- Blueprint: *Get Game Instance Subsystem → Friyay Subsystem → Report Bug / Create Task / Report Build*.
+- Console: `Friyay.Bug "Title" "details"`, `Friyay.Task "Title"`, `Friyay.Build passed "notes"`.
 - Needs `Token` kept out of source control (use `Config/DefaultGame.ini` overrides per machine or CI secrets).
 - **Status:** written against UE 5 APIs but not compiled in this repo's CI (no Unreal install). Expect to fix small API drift on first build; the HTTP contract is covered by tests.
 
 ## Blender (`plugins/blender/friday_blender`)
-Zip the `friday_blender` folder → *Edit → Preferences → Add-ons → Install*. Set URL/token/project id in the add-on preferences. In the 3D viewport press `N` → *Friday* tab:
+Zip the `friday_blender` folder → *Edit → Preferences → Add-ons → Install*. Set URL/token/project id in the add-on preferences. In the 3D viewport press `N` → *Friyay* tab:
 - **Push asset status:** creates/updates an asset (by object name) with stage, kind, polycount, file path.
 - **Link task:** stores `friday_task` on the object. **Upload viewport render** attaches a preview to the task.
 - **Report bug.**

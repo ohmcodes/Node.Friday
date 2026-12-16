@@ -156,7 +156,7 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Friday runtime data
+# Friyay runtime data
 data/
 uploads/*
 !uploads/.gitkeep

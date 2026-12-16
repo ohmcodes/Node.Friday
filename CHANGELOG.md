@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Friday is now Friyay!** with a new logo and icons; settings, data, tokens and tool names are unchanged
+- **Link previews:** pasting the site address into Discord or social media shows a card with an image
+- Screenshots on the landing page and in the README
 - **Landing page** at `/`, the app at `/portal`, the maintainer console at `/admin`: about, features, security, changelog, FAQ, contact form, privacy and terms, light and dark; old `/#/…` links still work
 - **Public sign-up:** rate and volume limits, honeypot, disposable-mail block, invite-only/closed modes, storage and workspace caps, `Secure` cookies on HTTPS
 - **Email verification fixed:** `REQUIRE_EMAIL_VERIFY` is now enforced everywhere; "check your email" and resend screens; password reset also verifies; hand-copied invite links no longer count as verified

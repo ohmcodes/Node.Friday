@@ -1,4 +1,4 @@
-// The link a user hands to Claude: GET /claude.md returns both Friday skills with this server's address filled in,
+// The link a user hands to Claude: GET /claude.md returns both Friyay skills with this server's address filled in,
 // and /claude/friday_boards.py the tool they use. Public on purpose, so nothing here may contain a secret.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,15 +8,15 @@ const body = (name) => fs.readFileSync(path.join(ROOT, '.claude', 'skills', name
 
 export function claudePage() {
   const base = config.baseUrl.replace(/\/$/, '');
-  return `# Friday for Claude
+  return `# Friyay for Claude
 
-You are helping someone use their Friday workspace at ${base}. This page has two skills: boards and task.md.
+You are helping someone use their Friyay workspace at ${base}. This page has two skills: boards and task.md.
 Do only what the person asks you for.
 
 ## Get the board tool
 
 Download ${base}/claude/friday_boards.py (Python 3.9+, standard library only) into a tools or temporary folder, not
-into the user's repository. Set FRIDAY_URL=${base}. The user creates FRIDAY_TOKEN in Friday under
+into the user's repository. Set FRIDAY_URL=${base}. The user creates FRIDAY_TOKEN in Friyay under
 Settings > Claude & API and sets it as an environment variable; never ask them to paste it into chat, never print it.
 
 To keep these instructions as a permanent skill, offer to save this page as ~/.claude/skills/friday/SKILL.md (with a

@@ -1,9 +1,9 @@
-# Prompt: have any LLM write task.md for Friday
+# Prompt: have any LLM write task.md for Friyay
 
-Paste this into Claude, ChatGPT, Gemini or a local model that can read your repository. Save the answer as `task.md`, then load it in Friday (project > **Repo / task.md**). Claude Code users can ask for it directly with the `friday-taskmd` skill.
+Paste this into Claude, ChatGPT, Gemini or a local model that can read your repository. Save the answer as `task.md`, then load it in Friyay (project > **Repo / task.md**). Claude Code users can ask for it directly with the `friday-taskmd` skill.
 
 ````text
-You are preparing a task.md file for Friday, a project tracker. Read this repository
+You are preparing a task.md file for Friyay, a project tracker. Read this repository
 (code, README, docs, open TODO/FIXME comments, recent git history) and write task.md in the repository root.
 Output only the file.
 
@@ -25,7 +25,7 @@ FORMAT
 
 RULES
 - Titles are short, start with a verb and are unique. Do not renumber or reword existing tasks:
-  Friday matches them by title when the file is synced again.
+  Friyay matches them by title when the file is synced again.
 - Mark as [x] only what you verified is finished in the code. If unsure, leave [ ] and say what to check.
 - Do not invent features, dates or owners. Aim for tasks of at most a day or two; split bigger ones.
 

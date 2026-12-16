@@ -86,7 +86,7 @@ export function verifyTotp(secret, code, window = 1) {
   for (let w = -window; w <= window; w++) if (totpAt(secret, Date.now() + w * 30000) === c) return true;
   return false;
 }
-export const totpUri = (secret, email, issuer = 'Friday') =>
+export const totpUri = (secret, email, issuer = 'Friyay') =>
   `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(email)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&digits=6&period=30`;
 export const newRecoveryCodes = (n = 8) => Array.from({ length: n }, () => randomToken(6).toLowerCase());
 

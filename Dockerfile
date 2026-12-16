@@ -1,4 +1,4 @@
-# Friday server. Uses Node's built-in SQLite (node:sqlite), so there are no native modules to compile.
+# Friyay server. Uses Node's built-in SQLite (node:sqlite), so there are no native modules to compile.
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

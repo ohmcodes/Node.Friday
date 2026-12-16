@@ -45,7 +45,7 @@ export async function runDigests(at = new Date()) {
     const unread = get('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND read=0', u.id).c;
     if (!issues.length && !unread) continue;
     const list = issues.slice(0, 15).map((i) => `<li><b>${esc(i.key)}-${i.seq}</b> ${esc(i.title)}${i.due_date ? ` <i>(due ${i.due_date})</i>` : ''}</li>`).join('');
-    await sendMail({ to: u.email, subject: `Your Friday ${mode} digest`, html: `<p>${unread} unread notification(s). You have ${issues.length} open task(s):</p><ul>${list}</ul><p><a href="${config.baseUrl}" style="color:#a78bfa">Open Friday</a></p>` });
+    await sendMail({ to: u.email, subject: `Your Friyay ${mode} digest`, html: `<p>${unread} unread notification(s). You have ${issues.length} open task(s):</p><ul>${list}</ul><p><a href="${config.baseUrl}" style="color:#a78bfa">Open Friyay</a></p>` });
     sent++;
   }
   return sent;

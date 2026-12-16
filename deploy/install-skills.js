@@ -1,5 +1,5 @@
-// Make the Friday skills available to Claude Code in every repository:  node deploy/install-skills.js
-// Copies .claude/skills/friday-* (and the Python tool) into your user folder. Run again after updating Friday.
+// Make the Friyay skills available to Claude Code in every repository:  node deploy/install-skills.js
+// Copies .claude/skills/friday-* (and the Python tool) into your user folder. Run again after updating Friyay.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,4 +19,4 @@ for (const name of ['friday-boards', 'friday-taskmd']) {
   }
   console.log(`Installed ${to}`);
 }
-console.log('Set FRIDAY_TOKEN (Friday > Settings > Claude & API), then ask Claude, for example: "put a boss fight flow on a Friday board".');
+console.log('Set FRIDAY_TOKEN (Friyay > Settings > Claude & API), then ask Claude, for example: "put a boss fight flow on a Friyay board".');

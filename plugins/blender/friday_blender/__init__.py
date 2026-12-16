@@ -1,10 +1,10 @@
 bl_info = {
-    "name": "Friday",
+    "name": "Friyay",
     "author": "ohmcodes",
     "version": (0, 1, 0),
     "blender": (3, 6, 0),
-    "location": "3D Viewport > Sidebar > Friday",
-    "description": "Link objects to Friday tasks, push asset pipeline stages, upload render previews, report bugs.",
+    "location": "3D Viewport > Sidebar > Friyay",
+    "description": "Link objects to Friyay tasks, push asset pipeline stages, upload render previews, report bugs.",
     "category": "Development",
 }
 
@@ -26,7 +26,7 @@ KINDS = [(k, k.title(), "") for k in ("character", "environment", "prop", "vfx",
 
 class FridayPrefs(AddonPreferences):
     bl_idname = __name__
-    url: StringProperty(name="Friday URL", default="http://localhost:3023")
+    url: StringProperty(name="Friyay URL", default="http://localhost:3023")
     token: StringProperty(name="Access token", subtype="PASSWORD")
     project_id: StringProperty(name="Project ID")
 
@@ -35,7 +35,7 @@ class FridayPrefs(AddonPreferences):
         col.prop(self, "url")
         col.prop(self, "token")
         col.prop(self, "project_id")
-        col.label(text="Create a token in Friday > Settings > Claude & API")
+        col.label(text="Create a token in Friyay > Settings > Claude & API")
 
 
 def _prefs(context):
@@ -55,9 +55,9 @@ def _call(context, method, path, body=None, raw=None, content_type="application/
             txt = r.read().decode()
             return json.loads(txt) if txt else {}
     except urllib.error.HTTPError as e:
-        raise RuntimeError("Friday %s: %s" % (e.code, e.read().decode()[:200]))
+        raise RuntimeError("Friyay %s: %s" % (e.code, e.read().decode()[:200]))
     except urllib.error.URLError as e:
-        raise RuntimeError("Cannot reach Friday: %s" % e.reason)
+        raise RuntimeError("Cannot reach Friyay: %s" % e.reason)
 
 
 def _find_asset(context, name):
@@ -78,7 +78,7 @@ class FridayProps(bpy.types.PropertyGroup):
 class FRIDAY_OT_push_asset(Operator):
     bl_idname = "friday.push_asset"
     bl_label = "Push asset status"
-    bl_description = "Create or update the active object/collection in Friday's asset pipeline"
+    bl_description = "Create or update the active object/collection in Friyay's asset pipeline"
 
     def execute(self, context):
         pr = context.scene.friday
@@ -105,7 +105,7 @@ class FRIDAY_OT_push_asset(Operator):
 class FRIDAY_OT_link_task(Operator):
     bl_idname = "friday.link_task"
     bl_label = "Link to task"
-    bl_description = "Store a Friday task key on the active object (custom property friday_task)"
+    bl_description = "Store a Friyay task key on the active object (custom property friday_task)"
 
     def execute(self, context):
         pr = context.scene.friday
@@ -169,11 +169,11 @@ class FRIDAY_OT_report_bug(Operator):
 
 
 class FRIDAY_PT_panel(Panel):
-    bl_label = "Friday"
+    bl_label = "Friyay"
     bl_idname = "FRIDAY_PT_panel"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "Friday"
+    bl_category = "Friyay"
 
     def draw(self, context):
         pr = context.scene.friday

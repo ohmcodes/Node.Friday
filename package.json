@@ -1,7 +1,7 @@
 {
   "name": "friday",
   "version": "0.1.0",
-  "description": "Friday - work OS for game studios and web teams (tasks, boards, flowcharts, storyboards, chat) with Claude built in.",
+  "description": "Friyay - work OS for game studios and web teams (tasks, boards, flowcharts, storyboards, chat) with Claude built in.",
   "type": "module",
   "main": "desktop/main.js",
   "private": true,
@@ -29,7 +29,7 @@
   },
   "build": {
     "appId": "com.ohmcodes.friday",
-    "productName": "Friday",
+    "productName": "Friyay",
     "copyright": "ohmcodes",
     "directories": {
       "output": "dist"
@@ -52,6 +52,7 @@
     ],
     "asar": true,
     "win": {
+      "icon": "desktop/icon.png",
       "target": [
         {
           "target": "nsis",
@@ -69,7 +70,7 @@
     },
     "protocols": [
       {
-        "name": "Friday",
+        "name": "Friyay",
         "schemes": [
           "friday"
         ]

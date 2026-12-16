@@ -40,12 +40,12 @@ export async function notify(userId, { type, title, body = '', url = '', workspa
       n.id, userId, workspaceId, type, title, body, url, n.created_at);
     publish({ type: 'notification.created', userId, workspaceId, data: n });
   }
-  const link = url ? `<p><a href="${config.baseUrl}${url}" style="color:#a78bfa">Open in Friday</a></p>` : '';
+  const link = url ? `<p><a href="${config.baseUrl}${url}" style="color:#a78bfa">Open in Friyay</a></p>` : '';
   // Through a workspace's own account, message text is left out: the owner runs that server and could read it.
   const secret = type === 'dm' || type === 'mentioned';
   if (pref.email && user.email) {
     const mail = (text) => ({ to: user.email, subject: title, html: `<p>${esc(text)}</p>${link}` });
-    workspaceMail(workspaceId, mail(body), secret ? mail('Open Friday to read it.') : null).catch(() => {});
+    workspaceMail(workspaceId, mail(body), secret ? mail('Open Friyay to read it.') : null).catch(() => {});
   }
   if (pref.sms && user.phone && user.phone_verified) {
     const full = `${title}${body ? ' - ' + body : ''}`.slice(0, 300);

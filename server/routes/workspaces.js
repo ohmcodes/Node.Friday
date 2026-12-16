@@ -70,7 +70,7 @@ r.post('/workspaces/:wid/invites', requireWorkspace('admin'), async (req, res) =
   const link = `${config.baseUrl}/#/invite/${token}`;
   // Whoever runs the mail server can read the link, so only our own server proves the recipient owns the inbox.
   if (hasOwnSmtp(w.id)) run('UPDATE invites SET shared=1 WHERE token=?', token);
-  await workspaceMail(w.id, { to: email, subject: `${req.user.name} invited you to ${w.name} on Friday`, html: `<p>${esc(req.user.name)} invited you to join <b>${esc(w.name)}</b> as ${role}.</p><p><a href="${link}" style="color:#a78bfa">Accept invitation</a></p>` });
+  await workspaceMail(w.id, { to: email, subject: `${req.user.name} invited you to ${w.name} on Friyay`, html: `<p>${esc(req.user.name)} invited you to join <b>${esc(w.name)}</b> as ${role}.</p><p><a href="${link}" style="color:#a78bfa">Accept invitation</a></p>` });
   if (existing) notify(existing.id, { type: 'invite', title: `Invited to ${w.name}`, body: `${req.user.name} invited you`, url: `/#/invite/${token}`, workspaceId: w.id, actorId: req.user.id });
   audit(w.id, req.user.id, 'member.invite', { email, role }, req.ip);
   res.status(201).json({ invite: { token: process.env.NODE_ENV === 'test' || req.body?.returnLink ? token : undefined, email, role, link: req.body?.returnLink ? link : undefined } });

@@ -19,6 +19,12 @@ test('landing page and changelog are public', async () => {
   assert.equal(page.status, 200);
   assert.match(page.data, /id="contact-form"/);
   assert.match((await c.get('/portal')).data, /id="app"/);
+  for (const url of ['/', '/portal']) {
+    const { data } = await c.get(url);
+    assert.match(data, /property="og:image" content="http[^"]+\/img\/og\.png"/);
+    assert.doesNotMatch(data, /__BASE_URL__/);
+  }
+  assert.equal((await c.get('/img/og.png')).status, 200);
   assert.match((await c.get('/admin')).data, /admin\.js/);
   assert.match((await c.get('/welcome')).data, /id="contact-form"/); // old address redirects to /
   const log = await c.get('/api/changelog');
@@ -33,7 +39,7 @@ test('contact form mails the maintainer, escaped, with the sender as reply-to', 
   const mail = outbox.at(-1);
   assert.equal(mail.to, 'owner@example.org');
   assert.equal(mail.replyTo, 'pat@example.org');
-  assert.equal(mail.subject, 'Friday contact form: Bug report');
+  assert.equal(mail.subject, 'Friyay contact form: Bug report');
   assert.match(mail.html, /&lt;b&gt;board/);
 });
 

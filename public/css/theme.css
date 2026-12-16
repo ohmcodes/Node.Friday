@@ -1,4 +1,4 @@
-/* Friday design tokens. Mode (light/dark) x accent preset x named theme, all via data-attributes on <html>. */
+/* Friyay design tokens. Mode (light/dark) x accent preset x named theme, all via data-attributes on <html>. */
 :root {
   --accent: #8b5cf6; --accent-fg: #fff; --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
   --radius: 10px; --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;

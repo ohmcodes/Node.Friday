@@ -1,4 +1,4 @@
-// Friday desktop shell: runs the same Node server in-process and shows it in a native window.
+// Friyay desktop shell: runs the same Node server in-process and shows it in a native window.
 import { app, BrowserWindow, Menu, Tray, Notification, ipcMain, shell, clipboard, nativeImage, dialog } from 'electron';
 import net from 'node:net';
 import path from 'node:path';
@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SMOKE = process.argv.includes('--smoke-test');
 let win = null, tray = null, serverUrl = '', quitting = false;
+
+// The app was called "Friday": keep using that data folder where it exists, so nothing is lost by the rename.
+const before = ['Friday', 'friday'].map((n) => path.join(app.getPath('appData'), n)).find((d) => ['friday.db', 'connection.json'].some((f) => fs.existsSync(path.join(d, f))));
+if (before) app.setPath('userData', before);
 
 if (!SMOKE && !app.requestSingleInstanceLock()) { app.quit(); }
 
@@ -48,7 +52,7 @@ ipcMain.handle('friday:set-server', (e, input) => {
 
 async function startServer() {
   const remote = SMOKE ? '' : savedServer();
-  if (remote) { serverUrl = remote; return; } // a hosted Friday: nothing to run here
+  if (remote) { serverUrl = remote; return; } // a hosted Friyay: nothing to run here
   const data = app.getPath('userData');
   fs.mkdirSync(data, { recursive: true });
   const port = await freePort(Number(process.env.FRIDAY_PORT || 3939));
@@ -74,7 +78,7 @@ async function startServer() {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1360, height: 860, minWidth: 900, minHeight: 600, backgroundColor: '#0f1117', title: 'Friday', show: false,
+    width: 1360, height: 860, minWidth: 900, minHeight: 600, backgroundColor: '#0f1117', title: 'Friyay!', show: false, icon: path.join(here, 'icon.png'),
     webPreferences: { preload: path.join(here, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.once('ready-to-show', () => win.show());
@@ -90,11 +94,11 @@ function claudeConfigSnippet() {
 }
 
 function buildTray() {
-  const icon = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAS0lEQVR42mNkYPhfz0ABYBw1gGE0BhgGYAAEAH4wYGBgEGRgYPgPxUA6iTBAfDCMBkCNgGFkAH4wYoCBkZERzAgDRgGDgYGBAQAJdA0RqOYXZQAAAABJRU5ErkJggg==');
-  tray = new Tray(icon); tray.setToolTip('Friday');
+  const icon = nativeImage.createFromPath(path.join(here, 'icon.png')).resize({ width: 16, height: 16 });
+  tray = new Tray(icon); tray.setToolTip('Friyay');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open Friday', click: () => { win?.show(); } },
-    { label: 'Copy Claude Desktop config', click: () => { clipboard.writeText(claudeConfigSnippet()); new Notification({ title: 'Friday', body: 'MCP config copied. Paste it into Claude Desktop > Settings > Developer > Edit config.' }).show(); } },
+    { label: 'Open Friyay', click: () => { win?.show(); } },
+    { label: 'Copy Claude Desktop config', click: () => { clipboard.writeText(claudeConfigSnippet()); new Notification({ title: 'Friyay', body: 'MCP config copied. Paste it into Claude Desktop > Settings > Developer > Edit config.' }).show(); } },
     { label: 'Server…', click: chooseServer },
     { label: 'Open data folder', click: () => shell.openPath(app.getPath('userData')) },
     { type: 'separator' }, { label: 'Quit', click: () => { quitting = true; app.quit(); } },
@@ -126,7 +130,7 @@ app.whenReady().then(async () => {
   try {
     await startServer();
   } catch (err) {
-    dialog.showErrorBox('Friday failed to start', String(err.stack || err));
+    dialog.showErrorBox('Friyay failed to start', String(err.stack || err));
     return app.quit();
   }
   createWindow();

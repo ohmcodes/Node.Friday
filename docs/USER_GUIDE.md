@@ -1,4 +1,4 @@
-# Friday user guide
+# Friyay user guide
 
 ## Getting started
 1. **Create your account** (name, email, password) — a workspace for your studio is created for you. Verify your email from the message we send.
@@ -14,7 +14,7 @@
 - **Automations** (admins): “when status becomes QA → assign to Alex and comment”.
 
 ## Load tasks from your repository
-Project → **Repo / task.md**. Link a GitHub repository (add a token if private; it is not saved) or choose your project folder. Friday looks for `task.md`, `tasks.md`, `TODO.md` or `ROADMAP.md`, shows what will change, and imports after you confirm. Run it again to sync: ticked boxes move tasks; a status you changed in Friday stays unless the file changes too. No file yet? Copy the prompt on that tab into any LLM.
+Project → **Repo / task.md**. Link a GitHub repository (add a token if private; it is not saved) or choose your project folder. Friyay looks for `task.md`, `tasks.md`, `TODO.md` or `ROADMAP.md`, shows what will change, and imports after you confirm. Run it again to sync: ticked boxes move tasks; a status you changed in Friyay stays unless the file changes too. No file yet? Copy the prompt on that tab into any LLM.
 
 ## Boards (whiteboard, flowchart, storyboard)
 - **Like Miro:** paste (Ctrl+V) or drop images where you point; paste text to make a note; double-click empty space for a sticky; drag the corner to resize; select an item and press **📝 Note** to attach a note.
@@ -35,7 +35,7 @@ Settings → Appearance: light/dark/system, accent color presets or a custom col
 
 ## Claude
 - **✨ Claude** button: ask in plain language (“make a flowchart for the boss fight and tasks for each step”). Needs the server to have an Anthropic API key.
-- **Claude Desktop:** connect once (Settings → Claude & API); then chat in Claude Desktop and watch Friday update live. See docs/CLAUDE_INTEGRATION.md.
+- **Claude Desktop:** connect once (Settings → Claude & API); then chat in Claude Desktop and watch Friyay update live. See docs/CLAUDE_INTEGRATION.md.
 
 ## Shortcuts
 `Ctrl+K` search/commands · `Delete` remove selected board item · `Ctrl+D` duplicate · `Esc` deselect · `Enter` send (chat) · `Ctrl+Enter` send (comments)
@@ -62,7 +62,7 @@ Open the board > **Share**. **Anyone with the link** or **Public** gives a view-
 are asked to skip the first. Everything drawn on the board is visible, including its images and task numbers. Comments and
 the tasks themselves are not. **New link** or **Workspace only** stops the old link. The creator or an admin can share.
 
-### Friday bot
+### Friyay bot
 The workspace **owner** connects a bot once (Settings > **Discord**, paste the bot token) and adds it to the Discord
 server. Each member then clicks **Get my link code** and types the shown `/friday link` command. After that:
 `/friday tasks`, `view`, `create`, `status`, `assign`, `comment`. Only you see the replies. Linked accounts get
@@ -73,8 +73,8 @@ Shift+click or Shift+drag to select, then drag, delete or Ctrl+D. Ctrl+A selects
 own changes (auto-layout is not undoable).
 
 ## Desktop and Android apps
-Desktop: tray icon > **Server…** to use a hosted Friday or this computer. Android: enter your server address on first
+Desktop: tray icon > **Server…** to use a hosted Friyay or this computer. Android: enter your server address on first
 start; change it from the back button on the first screen. The Android app has no push notifications.
 
 ## Landing page and contact form
-Open the site address to read about Friday, see what changed, create an account or send a message with the contact form. The app itself is at `/portal`. The ◐ button switches light and dark, and the app uses the same choice.
+Open the site address to read about Friyay, see what changed, create an account or send a message with the contact form. The app itself is at `/portal`. The ◐ button switches light and dark, and the app uses the same choice.

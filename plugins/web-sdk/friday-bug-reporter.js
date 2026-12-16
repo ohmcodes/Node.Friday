@@ -1,5 +1,5 @@
 /*!
- * Friday web bug reporter. Drop into any website or web game:
+ * Friyay web bug reporter. Drop into any website or web game:
  *
  *   <script src="friday-bug-reporter.js"></script>
  *   <script>
@@ -7,7 +7,7 @@
  *   </script>
  *
  * Captures console output + uncaught errors, an optional screenshot (uses html2canvas if you load it),
- * and posts a bug to Friday. Use a dedicated low-privilege token (member role) and prefer a proxy for public sites.
+ * and posts a bug to Friyay. Use a dedicated low-privilege token (member role) and prefer a proxy for public sites.
  */
 (function (root) {
   'use strict';
@@ -48,7 +48,7 @@
           engine: 'Web', platform: navigator.platform, buildVersion: cfg.buildVersion, scene: location.pathname,
           log: logs.join('\n'), screenshotBase64: shot,
         }),
-      }).then(function (r) { if (!r.ok) throw new Error('Friday responded ' + r.status); return r.json(); });
+      }).then(function (r) { if (!r.ok) throw new Error('Friyay responded ' + r.status); return r.json(); });
     });
   }
 

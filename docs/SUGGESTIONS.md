@@ -18,7 +18,7 @@ Legend: ✅ implemented · 🧪 written but not verifiable here · 🗺️ not y
 | 11 | **Desktop extras**: tray, native toasts for notifications, `friday://` deep links, "Copy Claude Desktop config" | ✅ |
 | 12 | **Claude can navigate the live UI** (`friday_open_in_app`) | ✅ |
 | 13 | **Doc templates** (GDD, tech spec, art bible, level design, post-mortem, release checklist) | ✅ |
-| 14 | CLAUDE.md template so Claude Code in game repos uses Friday | ✅ `docs/templates/CLAUDE.md.template` |
+| 14 | CLAUDE.md template so Claude Code in game repos uses Friyay | ✅ `docs/templates/CLAUDE.md.template` |
 
 ## Recommended next (not built)
 1. **Perforce / Plastic SCM / Git LFS** integration (many studios don't use GitHub): changelist descriptions → task comments, same as the GitHub hook. Plastic/Perforce triggers can call a small webhook.

@@ -36,7 +36,7 @@ export function alertMaintainer(text) {
 }
 
 export const ADMIN_COMMANDS = [{
-  name: 'friday-admin', description: 'Friday server administration', default_member_permissions: '0', options: [
+  name: 'friday-admin', description: 'Friyay server administration', default_member_permissions: '0', options: [
     { type: 1, name: 'stats', description: 'Accounts, workspaces and storage' },
     { type: 1, name: 'user', description: 'Look up accounts', options: [{ type: 3, name: 'email', description: 'Email or part of it', required: true }] },
   ],

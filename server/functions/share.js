@@ -48,7 +48,7 @@ export function shareRoutes(app) {
     res.type('html').send(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${req.board.share_mode === 'public' ? '' : '<meta name="robots" content="noindex, nofollow">'}
-<title>${esc(req.board.name)} - Friday</title>
+<title>${esc(req.board.name)} - Friyay</title>
 <style>html,body{margin:0;height:100%;background:#0f1117;color:#e6e8ef;font:14px system-ui,sans-serif}
 header{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #2a2f3f}header b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 button,header a{background:#2a2f3f;color:inherit;border:0;border-radius:6px;padding:6px 10px;text-decoration:none;cursor:pointer;font:inherit}

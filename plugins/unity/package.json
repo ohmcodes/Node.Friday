@@ -1,9 +1,9 @@
 {
   "name": "com.ohmcodes.friday",
-  "displayName": "Friday",
+  "displayName": "Friyay",
   "version": "0.1.0",
   "unity": "2021.3",
-  "description": "Connect Unity to Friday: browse and create tasks, report bugs with screenshot + log from the editor or in a running build, and upload build results.",
+  "description": "Connect Unity to Friyay: browse and create tasks, report bugs with screenshot + log from the editor or in a running build, and upload build results.",
   "keywords": ["friday", "tasks", "bug reporter", "project management"],
   "author": { "name": "ohmcodes" },
   "dependencies": {}

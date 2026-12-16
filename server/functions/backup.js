@@ -1,5 +1,5 @@
 // Scheduled snapshots of the database and uploads. A snapshot is a normal folder: friday.db + uploads/.
-// Restore by stopping Friday and copying those two back.
+// Restore by stopping Friyay and copying those two back.
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../libs/config.js';

@@ -7,19 +7,19 @@ using UnityEngine.Networking;
 
 namespace Friday
 {
-    /// <summary>Connection settings. Create via Assets > Create > Friday > Settings (kept out of source control: add to .gitignore).</summary>
-    [CreateAssetMenu(menuName = "Friday/Settings", fileName = "FridaySettings")]
+    /// <summary>Connection settings. Create via Assets > Create > Friyay > Settings (kept out of source control: add to .gitignore).</summary>
+    [CreateAssetMenu(menuName = "Friyay/Settings", fileName = "FridaySettings")]
     public class FridaySettings : ScriptableObject
     {
         public string url = "http://localhost:3023";
-        [Tooltip("Personal access token from Friday > Settings > Claude & API")] public string token = "";
+        [Tooltip("Personal access token from Friyay > Settings > Claude & API")] public string token = "";
         public string projectId = "";
         public string buildVersion = "0.1.0";
         public bool autoReportExceptions = false;
         public int maxLogLines = 300;
     }
 
-    /// <summary>Small JSON-over-HTTP client for the Friday REST API (works in editor and player).</summary>
+    /// <summary>Small JSON-over-HTTP client for the Friyay REST API (works in editor and player).</summary>
     public static class FridayClient
     {
         public static IEnumerator Post(FridaySettings s, string path, string json, Action<long, string> done)
@@ -53,7 +53,7 @@ namespace Friday
 
     /// <summary>
     /// Add to a bootstrap scene object. Collects Debug.Log output and sends a bug report (log + screenshot + scene + platform)
-    /// to Friday. Call <see cref="Report"/> from your in-game "Report a bug" button, or press F8.
+    /// to Friyay. Call <see cref="Report"/> from your in-game "Report a bug" button, or press F8.
     /// </summary>
     public class FridayBugReporter : MonoBehaviour
     {
@@ -77,7 +77,7 @@ namespace Friday
 
         IEnumerator ReportRoutine(string title, string description, string severity)
         {
-            if (settings == null || string.IsNullOrEmpty(settings.projectId)) { Debug.LogWarning("[Friday] Assign FridaySettings with a projectId."); yield break; }
+            if (settings == null || string.IsNullOrEmpty(settings.projectId)) { Debug.LogWarning("[Friyay] Assign FridaySettings with a projectId."); yield break; }
             yield return new WaitForEndOfFrame();
             var tex = ScreenCapture.CaptureScreenshotAsTexture();
             string b64 = null;
@@ -90,7 +90,7 @@ namespace Friday
             };
             yield return FridayClient.Post(settings, $"/api/projects/{settings.projectId}/bug-report", JsonUtility.ToJson(p), (code, body) =>
             {
-                if (code == 201) Debug.Log("[Friday] Bug reported."); else Debug.LogWarning($"[Friday] Report failed ({code}): {body}");
+                if (code == 201) Debug.Log("[Friyay] Bug reported."); else Debug.LogWarning($"[Friyay] Report failed ({code}): {body}");
             });
         }
     }

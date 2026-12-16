@@ -48,10 +48,14 @@ export async function createApp() {
   claudeRoutes(app);
   shareRoutes(app);
   // "/" is the landing page and /portal the app (served by the catch-all below); /admin is public/admin.html.
-  app.get('/', (_req, res) => res.sendFile(path.join(ROOT, 'public', 'welcome.html')));
+  // Link previews (Discord, social media) need absolute addresses, so the two pages get BASE_URL filled in.
+  const base = config.baseUrl.replace(/\/$/, '').replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const page = (file) => (_req, res) => res.type('html').send(fs.readFileSync(path.join(ROOT, 'public', file), 'utf8').replaceAll('__BASE_URL__', base));
+  app.get(['/', '/welcome.html'], page('welcome.html'));
   app.get('/welcome', (_req, res) => res.redirect('/'));
-  app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
-  app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
+  app.get('/index.html', page('index.html'));
+  app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'], index: false }));
+  app.get(/^\/(?!api\/).*/, (_req, res) => page('index.html')(_req, res));
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
@@ -73,6 +77,6 @@ export async function start() {
   }
   await new Promise((r) => server.listen(config.port, r));
   startScheduler();
-  console.log(`Friday running on ${config.baseUrl}`);
+  console.log(`Friyay running on ${config.baseUrl}`);
   return server;
 }

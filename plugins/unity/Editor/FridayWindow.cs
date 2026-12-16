@@ -9,7 +9,7 @@ using UnityEngine.Networking;
 
 namespace Friday.Editor
 {
-    /// <summary>Window > Friday: list tasks, create tasks/bugs (with Console errors attached), open in browser.</summary>
+    /// <summary>Window > Friyay: list tasks, create tasks/bugs (with Console errors attached), open in browser.</summary>
     public class FridayWindow : EditorWindow
     {
         [Serializable] class IssueRow { public string id, key, title, status, priority, difficulty; }
@@ -18,7 +18,7 @@ namespace Friday.Editor
         FridaySettings _settings; Vector2 _scroll; List<IssueRow> _rows = new List<IssueRow>();
         string _newTitle = "", _newDesc = "", _status = "Not loaded";
 
-        [MenuItem("Window/Friday")] static void Open() => GetWindow<FridayWindow>("Friday");
+        [MenuItem("Window/Friyay")] static void Open() => GetWindow<FridayWindow>("Friyay");
 
         void OnEnable()
         {
@@ -31,12 +31,12 @@ namespace Friday.Editor
             _settings = (FridaySettings)EditorGUILayout.ObjectField("Settings", _settings, typeof(FridaySettings), false);
             if (_settings == null)
             {
-                EditorGUILayout.HelpBox("Create one via Assets > Create > Friday > Settings and fill in URL, token and project id.", MessageType.Info);
+                EditorGUILayout.HelpBox("Create one via Assets > Create > Friyay > Settings and fill in URL, token and project id.", MessageType.Info);
                 return;
             }
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Refresh tasks")) Refresh();
-            if (GUILayout.Button("Open Friday")) Application.OpenURL(_settings.url);
+            if (GUILayout.Button("Open Friyay")) Application.OpenURL(_settings.url);
             EditorGUILayout.EndHorizontal();
             EditorGUILayout.LabelField(_status, EditorStyles.miniLabel);
 
@@ -108,7 +108,7 @@ namespace Friday.Editor
         }
     }
 
-    /// <summary>After every build, post the result (success/failure, size, duration) to Friday. Failed builds notify admins.</summary>
+    /// <summary>After every build, post the result (success/failure, size, duration) to Friyay. Failed builds notify admins.</summary>
     public class FridayBuildHook : IPostprocessBuildWithReport
     {
         public int callbackOrder => 999;

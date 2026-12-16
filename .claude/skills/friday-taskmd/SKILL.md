@@ -1,9 +1,9 @@
 ---
 name: friday-taskmd
-description: Write or update a repository's task.md so the Friday app can import it as tasks with milestones, subtasks, priority and status. Use when the user asks to create task.md for Friday, export their backlog or TODOs for Friday, or sync a project's progress into Friday.
+description: Write or update a repository's task.md so the Friyay app can import it as tasks with milestones, subtasks, priority and status. Use when the user asks to create task.md for Friyay, export their backlog or TODOs for Friyay, or sync a project's progress into Friyay.
 ---
 
-# task.md for Friday
+# task.md for Friyay
 
 Read the repository (README, docs, TODO/FIXME comments, recent git history, existing task or roadmap files), then
 write `task.md` in the repository root. If one exists, update it in place.
@@ -26,7 +26,7 @@ write `task.md` in the repository root. If one exists, update it in place.
 
 ## Rules
 
-- Friday matches tasks by title on each sync: keep existing titles exactly, change only boxes and details.
+- Friyay matches tasks by title on each sync: keep existing titles exactly, change only boxes and details.
 - Mark `[x]` only for work you verified in the code. Do not invent features, dates or owners.
-- Then tell the user: in Friday open the project, tab **Repo / task.md**, and choose the folder, or link the GitHub
+- Then tell the user: in Friyay open the project, tab **Repo / task.md**, and choose the folder, or link the GitHub
   repository (commit and push first if they want the GitHub route; do not push without being asked).

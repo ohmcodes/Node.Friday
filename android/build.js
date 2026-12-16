@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const app = path.join(here, 'app'), work = path.join(here, 'build'), out = path.join(here, '..', 'dist', 'Friday.apk');
+const app = path.join(here, 'app'), work = path.join(here, 'build'), out = path.join(here, '..', 'dist', 'Friyay.apk');
 const win = process.platform === 'win32', exe = (n) => (win ? `${n}.exe` : n);
 const first = (list, what) => { const hit = list.filter(Boolean).find((p) => fs.existsSync(p)); if (!hit) throw new Error(`${what} not found`); return hit; };
 const newest = (dir) => fs.readdirSync(dir).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1);

@@ -37,7 +37,7 @@ test('Unity/Unreal build hook payloads are accepted (platform/engine strings, fa
   assert.equal(bad.data.issue.kind, 'bug');
 });
 
-test('Web SDK: runs in a sandbox, captures console + posts a bug report to Friday', async () => {
+test('Web SDK: runs in a sandbox, captures console + posts a bug report to Friyay', async () => {
   const code = fs.readFileSync(new URL('../plugins/web-sdk/friday-bug-reporter.js', import.meta.url), 'utf8');
   const listeners = {};
   const win = {

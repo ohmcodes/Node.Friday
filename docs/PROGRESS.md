@@ -1,4 +1,4 @@
-# Friday progress (resume here)
+# Friyay progress (resume here)
 
 Read this first after any interruption (usage limit, reboot). Everything below is committed to `origin/main`.
 

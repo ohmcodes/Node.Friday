@@ -31,15 +31,15 @@ export async function discordPanel() {
           d.owner ? h('button', { class: 'btn danger', onclick: async () => { if (!confirm('Remove the bot? Everyone’s Discord link for this workspace is removed too.')) return; await api.del(`/api/workspaces/${wid}/discord/bot`); await paint(); } }, 'Remove bot') : null),
         code,
         d.owner ? h('p', { class: 'small muted' }, 'If commands do not respond, set this as the Interactions Endpoint URL in the Developer Portal: ', h('code', null, d.bot.endpoint)) : null)
-        : d.owner ? h('div', { class: 'col' }, h('p', { class: 'small muted' }, 'Create an application at discord.com/developers/applications, open Bot, copy its token and paste it here. It is stored encrypted and never shown again. Friday must be reachable over https for commands.'),
+        : d.owner ? h('div', { class: 'col' }, h('p', { class: 'small muted' }, 'Create an application at discord.com/developers/applications, open Bot, copy its token and paste it here. It is stored encrypted and never shown again. Friyay must be reachable over https for commands.'),
           h('div', { class: 'row' }, token, h('button', { class: 'btn primary', onclick: connect }, 'Connect bot')))
           : h('p', { class: 'small muted' }, 'The workspace owner can add one.'));
     mount(box,
       botCard,
       h('div', { class: 'card col' }, h('b', null, 'Workspace channel: ', d.connected ? h('span', { class: 'ok' }, 'connected') : h('span', { class: 'muted' }, 'not connected')),
-        h('p', { class: 'small muted' }, 'In Discord: channel settings → Integrations → Webhooks → New webhook → Copy URL. Admins only. Friday posts task titles there, never message text or direct messages.'),
+        h('p', { class: 'small muted' }, 'In Discord: channel settings → Integrations → Webhooks → New webhook → Copy URL. Admins only. Friyay posts task titles there, never message text or direct messages.'),
         h('div', { class: 'row' }, hook, h('button', { class: 'btn primary', onclick: () => hook.value && save(hook.value) }, 'Connect'), d.connected ? h('button', { class: 'btn danger', onclick: () => save('') }, 'Disconnect') : null)),
-      h('div', { class: 'card col' }, h('b', null, 'Your Discord ID'), h('p', { class: 'small muted' }, 'So Friday can @mention you. In Discord: Settings → Advanced → Developer Mode, then right-click your name → Copy User ID.'),
+      h('div', { class: 'card col' }, h('b', null, 'Your Discord ID'), h('p', { class: 'small muted' }, 'So Friyay can @mention you. In Discord: Settings → Advanced → Developer Mode, then right-click your name → Copy User ID.'),
         h('div', { class: 'row' }, field('User ID', mine), h('button', { class: 'btn primary', onclick: async () => { try { await api.put('/api/discord/me', { discordId: mine.value }); toast('Saved'); await paint(); } catch (e) { fail(e); } } }, 'Save'))),
       h('p', { class: 'small muted' }, `Linked members: ${d.linked.map((m) => m.name).join(', ') || 'none yet'}. Choose which events ping you under Notifications.`));
   };

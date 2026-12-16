@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Friday boards for Claude, any MCP client, or your own scripts. Standard library only (Python 3.9+).
+"""Friyay boards for Claude, any MCP client, or your own scripts. Standard library only (Python 3.9+).
 
 Whiteboards, flowcharts, storyboards, mind maps and level flows: sticky notes, shapes, frames, images, connectors.
 
 Settings (environment):
   FRIDAY_URL    default http://localhost:3023
-  FRIDAY_TOKEN  personal access token (Friday > Settings > Claude & API)
+  FRIDAY_TOKEN  personal access token (Friyay > Settings > Claude & API)
 
 As an MCP server (stdio):   python friday_boards.py --mcp
 From a terminal:            python friday_boards.py --list
@@ -32,7 +32,7 @@ class Friday:
 
     def call(self, method, path, body=None, content_type="application/json"):
         if not self.token:
-            raise RuntimeError("Set FRIDAY_TOKEN (Friday > Settings > Claude & API)")
+            raise RuntimeError("Set FRIDAY_TOKEN (Friyay > Settings > Claude & API)")
         data = body if isinstance(body, bytes) else None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(self.url + path, data=data, method=method,
                                      headers={"Authorization": "Bearer " + self.token, "Content-Type": content_type, "User-Agent": "friday-boards"})
@@ -44,9 +44,9 @@ class Friday:
                 message = json.loads(err.read()).get("error", err.reason)
             except ValueError:
                 message = err.reason
-            raise RuntimeError("Friday %s: %s" % (err.code, message)) from None
+            raise RuntimeError("Friyay %s: %s" % (err.code, message)) from None
         except urllib.error.URLError as err:
-            raise RuntimeError("Cannot reach Friday at %s (%s)" % (self.url, err.reason)) from None
+            raise RuntimeError("Cannot reach Friyay at %s (%s)" % (self.url, err.reason)) from None
 
     # ---- boards ----
     def list_workspaces(self):
@@ -141,7 +141,7 @@ S, N = {"type": "string"}, {"type": "number"}
 A, O = {"type": "array", "items": {"type": "object"}}, {"type": "object"}
 # name: (description, properties, required)
 TOOLS = {
-    "list_workspaces": ("List your Friday workspaces.", {}, []),
+    "list_workspaces": ("List your Friyay workspaces.", {}, []),
     "list_templates": ("Board templates available for each board kind.", {}, []),
     "list_boards": ("List boards in a workspace.", {"workspaceId": S, "kind": S}, ["workspaceId"]),
     "create_board": ("Create a board. kind: whiteboard|flowchart|storyboard|mindmap|levelflow. See list_templates.",
@@ -159,7 +159,7 @@ TOOLS = {
     "delete_item": ("Delete an item and its connectors.", {"boardId": S, "itemId": S}, ["boardId", "itemId"]),
     "auto_layout": ("Auto-arrange a flowchart. direction LR or TB.", {"boardId": S, "direction": S}, ["boardId"]),
     "board_to_tasks": ("Turn notes, shapes and frames into tasks.", {"boardId": S, "projectId": S}, ["boardId", "projectId"]),
-    "open_in_app": ("Show the board in the Friday window the user has open.", {"boardId": S}, ["boardId"]),
+    "open_in_app": ("Show the board in the Friyay window the user has open.", {"boardId": S}, ["boardId"]),
 }
 
 

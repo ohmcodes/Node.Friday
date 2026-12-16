@@ -97,8 +97,8 @@ void UFridaySubsystem::Post(const FString& Path, const TSharedRef<FJsonObject>& 
     Req->OnProcessRequestComplete().BindWeakLambda(this, [this](FHttpRequestPtr, FHttpResponsePtr Res, bool bOk)
     {
         const bool bSuccess = bOk && Res.IsValid() && Res->GetResponseCode() == 201;
-        const FString Msg = bSuccess ? TEXT("Sent to Friday") : FString::Printf(TEXT("Friday request failed (%d)"), Res.IsValid() ? Res->GetResponseCode() : 0);
-        UE_LOG(LogTemp, Log, TEXT("[Friday] %s"), *Msg);
+        const FString Msg = bSuccess ? TEXT("Sent to Friyay") : FString::Printf(TEXT("Friyay request failed (%d)"), Res.IsValid() ? Res->GetResponseCode() : 0);
+        UE_LOG(LogTemp, Log, TEXT("[Friyay] %s"), *Msg);
         OnResult.Broadcast(bSuccess, Msg);
     });
     Req->ProcessRequest();
@@ -107,7 +107,7 @@ void UFridaySubsystem::Post(const FString& Path, const TSharedRef<FJsonObject>& 
 void UFridaySubsystem::ReportBug(const FString& Title, const FString& Description, const FString& Severity, bool bIncludeScreenshot)
 {
     const UFridaySettings* S = GetDefault<UFridaySettings>();
-    if (S->ProjectId.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[Friday] Set ProjectId in Project Settings > Friday")); return; }
+    if (S->ProjectId.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[Friyay] Set ProjectId in Project Settings > Friyay")); return; }
     TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
     O->SetStringField(TEXT("title"), Title);
     O->SetStringField(TEXT("description"), Description);

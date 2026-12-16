@@ -14,7 +14,7 @@ const qs = (o) => {
 
 export const tools = [
   {
-    name: 'friday_whoami', description: 'Who am I in Friday, and which workspaces do I belong to.',
+    name: 'friday_whoami', description: 'Who am I in Friyay, and which workspaces do I belong to.',
     inputSchema: obj(), run: (_a, api) => api('GET', '/api/auth/me'),
   },
   {
@@ -148,7 +148,7 @@ export const tools = [
     run: ({ projectId, ...b }, api) => api('POST', `/api/projects/${projectId}/builds`, b),
   },
   {
-    name: 'friday_open_in_app', description: 'Navigate the Friday desktop/web app the user has open to a page (e.g. "/#/issue/<id>", "/#/board/<id>", "/#/chat/<channelId>"). Use after creating something so the user sees it.',
+    name: 'friday_open_in_app', description: 'Navigate the Friyay desktop/web app the user has open to a page (e.g. "/#/issue/<id>", "/#/board/<id>", "/#/chat/<channelId>"). Use after creating something so the user sees it.',
     inputSchema: obj({ url: S('App route starting with /#/'), message: S('Optional toast text') }, ['url']),
     run: (a, api) => api('POST', '/api/ui/navigate', a),
   },

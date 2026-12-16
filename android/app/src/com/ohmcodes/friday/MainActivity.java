@@ -21,7 +21,7 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.Toast;
 
-/** A thin shell around a Friday server: asks for its address once, then shows the web app. */
+/** A thin shell around a Friyay server: asks for its address once, then shows the web app. */
 public class MainActivity extends Activity {
     private static final String DEFAULT_SERVER = "https://friday.ohmcodes.com";
     private static final int PICK_FILES = 1;
@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         address.setText(server == null ? DEFAULT_SERVER : server);
         new AlertDialog.Builder(this)
-                .setTitle("Friday server address")
+                .setTitle("Friyay server address")
                 .setView(address)
                 .setCancelable(false)
                 .setPositiveButton("Connect", (dialog, which) -> {
@@ -146,7 +146,7 @@ public class MainActivity extends Activity {
     private void unreachable(String reason) {
         if (isFinishing()) return;
         new AlertDialog.Builder(this)
-                .setTitle("Cannot reach Friday")
+                .setTitle("Cannot reach Friyay")
                 .setMessage(server + "\n" + reason)
                 .setPositiveButton("Retry", (d, w) -> web.loadUrl(server))
                 .setNeutralButton("Change server", (d, w) -> askServer())
@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (web.canGoBack()) { web.goBack(); return; }
         new AlertDialog.Builder(this)
-                .setTitle("Friday")
+                .setTitle("Friyay")
                 .setPositiveButton("Close app", (d, w) -> finish())
                 .setNeutralButton("Change server", (d, w) -> askServer())
                 .setNegativeButton("Cancel", null)
