@@ -17,7 +17,7 @@ function login() {
   const key = h('input', { type: 'password', autocomplete: 'off' }), code = h('input', { inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: '6-digit code' }), err = h('div', { class: 'err' });
   const submit = async () => { try { await call('POST', '/login', { key: key.value, code: code.value }); await home(); } catch (e) { err.textContent = e.message; } };
   code.addEventListener('keydown', (e) => e.key === 'Enter' && submit());
-  mount(root, h('div', { class: 'card col', style: { maxWidth: '420px', margin: '10vh auto', gap: '12px' } }, h('h1', null, 'Friyay! admin'), field('Deploy key', key), field('Authenticator code', code), err, h('button', { class: 'btn primary', onclick: submit }, 'Sign in')));
+  mount(root, h('div', { class: 'card col', style: { maxWidth: '420px', margin: '10vh auto', gap: '12px' } }, h('h1', null, 'Friyay! admin'), field('Deploy key', key), field('Authenticator code', code), h('div', { class: 'small muted' }, 'The code comes from your authenticator app. To add the account there, scan the QR code in the server log, or enter ADMIN_TOTP_SECRET from .env as a time-based setup key.'), err, h('button', { class: 'btn primary', onclick: submit }, 'Sign in')));
   key.focus();
 }
 

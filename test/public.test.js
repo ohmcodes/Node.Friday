@@ -136,14 +136,21 @@ test('admin console: off by default, key + one-time code, view-as is read-only, 
   const admin = ctx.client();
   const act = (method, url, body) => admin.raw(method, `/api/admin${url}`, body, { 'x-friday-admin': '1' });
   assert.equal((await act('POST', '/login', {})).status, 404);
+  await withConfig({ adminKey: ADMIN_KEY, adminTotpSecret: 'q8Zr+0mC1vXb9/LkT3yWn5aPd7sHf2JgQe4UiOo6RtY=' }, async () => {
+    const bad = await act('POST', '/login', {});
+    assert.equal(bad.status, 404, 'a base64 secret cannot be added to an authenticator');
+  });
   await withConfig({ adminKey: ADMIN_KEY, adminTotpSecret: ADMIN_TOTP }, async () => {
     const victim = await newUser(ctx, 'Victim');
     assert.equal((await victim.c.get('/api/admin/users')).status, 401, 'a signed-in user is not an admin');
+    const { adminSetupNotice } = await import('../server/functions/admin-qr.js');
+    assert.match(adminSetupNotice(), /Scan with your authenticator/);
     const code = totpAt(ADMIN_TOTP);
     assert.equal((await act('POST', '/login', { key: ADMIN_KEY, code: '000000' })).status, 401);
     assert.equal((await act('POST', '/login', { key: 'wrong', code })).status, 401);
     const ok = await act('POST', '/login', { key: ADMIN_KEY, code });
     assert.equal(ok.status, 200);
+    assert.equal(adminSetupNotice(), '', 'the QR stops printing once used');
     const adminCookie = ok.headers.get('set-cookie').split(';')[0];
     assert.equal((await act('POST', '/login', { key: ADMIN_KEY, code })).status, 401, 'codes work once');
     const as = (method, url, body, cookie = adminCookie) => ctx.client().raw(method, url, body, { cookie, 'x-friday-admin': '1' });

@@ -9,6 +9,7 @@ import { config } from '../libs/config.js';
 import { signToken, verifyToken, totpAt, sha256 } from '../libs/security.js';
 import { parseCookies, ADMIN_COOKIE, VIEWAS_COOKIE } from '../middleware/auth.js';
 import { banUser, unbanUser, deleteUser, removeFile } from '../functions/moderation.js';
+import { isBase32Secret, markEnrolled } from '../functions/admin-qr.js';
 
 const r = Router();
 const SESSION_SEC = 30 * 60;
@@ -39,6 +40,7 @@ function takeTotp(code) {
 r.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!enabled()) return res.status(404).json({ error: 'Admin console is not configured (see docs/ADMIN.md)' });
+  if (!isBase32Secret(config.adminTotpSecret)) return res.status(404).json({ error: 'ADMIN_TOTP_SECRET is not an authenticator secret (only A-Z and 2-7). Run node deploy/admin-setup.js, put its value in .env and restart.' });
   // Cross-site forms cannot set custom headers.
   if (!['GET', 'HEAD'].includes(req.method) && req.headers['x-friday-admin'] !== '1') return res.status(403).json({ error: 'Missing admin header' });
   next();
@@ -51,6 +53,7 @@ r.post('/login', (req, res) => {
     failures.push({ ip: req.ip, at: now() }); log(req, 'login.failed');
     return res.status(401).json({ error: 'Wrong key or code' });
   }
+  markEnrolled();
   log(req, 'login');
   res.setHeader('Set-Cookie', cookie(ADMIN_COOKIE, signToken({ k: 'admin' }, SESSION_SEC), SESSION_SEC));
   res.json({ ok: true });

@@ -9,6 +9,14 @@ user account cannot reach it. It stays off until both values are set.
 2. Put both lines in `.env` (never commit them) and add the secret to your authenticator app.
 3. Restart Friyay and open `<BASE_URL>/admin`.
 
+**QR code:** until your first successful admin sign-in, the server prints a QR code to its log at every start
+(Docker: `docker compose logs friday`). Scan it with the authenticator app. Anyone who can read the log before then can
+copy your second factor; if that may have happened, generate a new secret. `node deploy/admin-setup.js` shows a QR too.
+
+Without the QR: in the authenticator app choose "enter a setup key", paste `ADMIN_TOTP_SECRET`, type
+"time based". The secret must be base32 (A-Z and 2-7), so use the script; an `openssl rand` string will not work.
+Each server reads its own `.env`, so set this on the server you are signing in to.
+
 | You can | Notes |
 |---|---|
 | See users, last seen, IP, uploads, today's volume, flags | Flags are hints only; nothing is blocked automatically |

@@ -7,6 +7,7 @@ Legend: ✅ done & tested · 🧪 written, not runnable on the dev machine · �
 - ✅ 2FA: TOTP authenticator app, SMS codes, single-use recovery codes
 - ✅ Roles: owner / admin / member / guest (read-only + comments)
 - ✅ Personal access tokens (MCP, plugins), audit log, rate limiting
+- ✅ Admin console 2FA enrolment by QR code in the deploy logs
 - ✅ Multiple workspaces per user, invites by email (and during registration)
 
 ## Work management
