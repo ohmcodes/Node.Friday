@@ -5,10 +5,7 @@ import { get, run, now } from '../libs/db.js';
 import { config } from '../libs/config.js';
 import { seal, unseal, sha256, newTotpSecret, totpAt, totpUri } from '../libs/security.js';
 
-// The QR encoder bundled with qrcode-terminal; only its module matrix is used, the browser draws it.
 const require = createRequire(import.meta.url);
-const QRCode = require('qrcode-terminal/vendor/QRCode');
-const ECL = require('qrcode-terminal/vendor/QRCode/QRErrorCorrectLevel');
 
 const row = () => get('SELECT * FROM admin_totp WHERE id=1');
 const store = (secret, pending) => run('INSERT OR REPLACE INTO admin_totp(id,secret,pending) VALUES(1,?,?)', secret, pending);
@@ -62,6 +59,10 @@ export function takeCode(secret, code) {
 
 /** What the screen needs to show: the QR code as rows of 0/1, and the key to type by hand. */
 export function enrolment(secret) {
+  // The QR encoder bundled with qrcode-terminal (the browser draws the matrix). Loaded here, not at the top, so that
+  // deploy/admin-setup.js also runs where no packages are installed, such as a one-off `docker run node` step.
+  const QRCode = require('qrcode-terminal/vendor/QRCode');
+  const ECL = require('qrcode-terminal/vendor/QRCode/QRErrorCorrectLevel');
   const qr = new QRCode(-1, ECL.L);
   qr.addData(totpUri(secret, 'maintainer', 'Friyay Admin'));
   qr.make();

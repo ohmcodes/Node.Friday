@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed `deploy/admin-setup.js` failing with "Cannot find module" when no packages are installed
 - `docker compose up -d` now rebuilds the image, so updates and new packages are picked up
 - **Admin 2FA setup on screen:** `/admin` shows a QR code once after you enter the key; **Move 2FA** transfers it to another device; `deploy/admin-setup.js --reset` for a lost one
 - **Friday is now Friyay!** with a new logo and icons; settings, data, tokens and tool names are unchanged
