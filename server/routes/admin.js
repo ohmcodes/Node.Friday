@@ -1,19 +1,19 @@
 // Maintainer console API (/api/admin). Not a user role: it needs the deploy key from ADMIN_KEY plus a code from the
-// authenticator holding ADMIN_TOTP_SECRET, so a stolen user account can never reach it. Disabled until both are set.
+// enrolled authenticator, so a stolen user account can never reach it. Disabled until ADMIN_KEY is set.
 import { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { get, all, run, uid, now, json } from '../libs/db.js';
 import { config } from '../libs/config.js';
-import { signToken, verifyToken, totpAt, sha256 } from '../libs/security.js';
+import { signToken, verifyToken, sha256 } from '../libs/security.js';
 import { parseCookies, ADMIN_COOKIE, VIEWAS_COOKIE } from '../middleware/auth.js';
 import { banUser, unbanUser, deleteUser, removeFile } from '../functions/moderation.js';
-import { isBase32Secret, markEnrolled } from '../functions/admin-qr.js';
+import { currentSecret, pendingSecret, startSetup, startMove, saveSecret, enrolOnce, takeCode, enrolment } from '../functions/admin-totp.js';
 
 const r = Router();
 const SESSION_SEC = 30 * 60;
-const enabled = () => config.adminKey.length >= 24 && config.adminTotpSecret.length >= 16;
+const enabled = () => config.adminKey.length >= 24;
 const secure = () => (config.baseUrl.startsWith('https://') ? '; Secure' : '');
 const cookie = (name, value, maxAge, site = 'Strict') => `${name}=${value}; HttpOnly; SameSite=${site}; Path=/; Max-Age=${maxAge}${secure()}`;
 const log = (req, action, target = '', detail = {}) => run('INSERT INTO admin_log(id,action,target,detail,ip,created_at) VALUES(?,?,?,?,?,?)', uid(), action, target, JSON.stringify(detail), req.ip, now());
@@ -24,36 +24,31 @@ const lockedOut = (ip) => {
   return failures.filter((f) => f.ip === ip).length >= 5 || failures.length >= 30;
 };
 const sameKey = (given) => crypto.timingSafeEqual(Buffer.from(sha256(String(given))), Buffer.from(sha256(config.adminKey)));
-/** A code is accepted once: replaying a shoulder-surfed code fails. */
-function takeTotp(code) {
-  const step = Math.floor(Date.now() / 30000);
-  const last = get("SELECT at FROM scheduled_flags WHERE key='admin_totp'")?.at || 0;
-  for (const s of [step - 1, step, step + 1]) {
-    if (s > last && totpAt(config.adminTotpSecret, s * 30000) === String(code || '').replace(/\s/g, '')) {
-      run("INSERT OR REPLACE INTO scheduled_flags(key,at) VALUES('admin_totp',?)", s);
-      return true;
-    }
-  }
-  return false;
-}
-
 r.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!enabled()) return res.status(404).json({ error: 'Admin console is not configured (see docs/ADMIN.md)' });
-  if (!isBase32Secret(config.adminTotpSecret)) return res.status(404).json({ error: 'ADMIN_TOTP_SECRET is not an authenticator secret (only A-Z and 2-7). Run node deploy/admin-setup.js, put its value in .env and restart.' });
   // Cross-site forms cannot set custom headers.
   if (!['GET', 'HEAD'].includes(req.method) && req.headers['x-friday-admin'] !== '1') return res.status(403).json({ error: 'Missing admin header' });
   next();
 });
 
+const fail = (req, res, status = 401, error = 'Wrong key or code') => {
+  failures.push({ ip: req.ip, at: now() }); log(req, 'login.failed');
+  return res.status(status).json({ error });
+};
+
 r.post('/login', (req, res) => {
   if (lockedOut(req.ip)) return res.status(429).json({ error: 'Too many failed attempts. Wait 15 minutes.' });
   const { key, code } = req.body || {};
-  if (!sameKey(key || '') || !takeTotp(code)) {
-    failures.push({ ip: req.ip, at: now() }); log(req, 'login.failed');
-    return res.status(401).json({ error: 'Wrong key or code' });
+  if (!sameKey(key || '')) return fail(req, res);
+  let secret = currentSecret();
+  if (!secret) {
+    // Nothing enrolled yet: show the QR code until a first code proves the app has it.
+    secret = startSetup();
+    if (!code) { log(req, 'totp.setup-shown'); return res.json({ setup: enrolment(secret) }); }
   }
-  markEnrolled();
+  if (!takeCode(secret, code)) return fail(req, res);
+  enrolOnce(secret);
   log(req, 'login');
   res.setHeader('Set-Cookie', cookie(ADMIN_COOKIE, signToken({ k: 'admin' }, SESSION_SEC), SESSION_SEC));
   res.json({ ok: true });
@@ -66,6 +61,23 @@ r.use((req, res, next) => {
 
 r.post('/logout', (_req, res) => {
   res.setHeader('Set-Cookie', [cookie(ADMIN_COOKIE, '', 0), cookie(VIEWAS_COOKIE, '', 0, 'Lax')]);
+  res.json({ ok: true });
+});
+
+// Move the authenticator to another device. The old one keeps working until the new one is confirmed.
+// Wrong codes answer 400, not 401: the console treats 401 as "signed out".
+r.post('/totp/move', (req, res) => {
+  if (lockedOut(req.ip)) return res.status(429).json({ error: 'Too many failed attempts. Wait 15 minutes.' });
+  if (!takeCode(currentSecret(), req.body?.code)) return fail(req, res, 400, 'Wrong code');
+  log(req, 'totp.move-started');
+  res.json({ setup: enrolment(startMove()) });
+});
+r.post('/totp/confirm', (req, res) => {
+  if (lockedOut(req.ip)) return res.status(429).json({ error: 'Too many failed attempts. Wait 15 minutes.' });
+  const secret = pendingSecret();
+  if (!takeCode(secret, req.body?.code)) return fail(req, res, 400, 'Wrong code from the new device');
+  saveSecret(secret);
+  log(req, 'totp.moved');
   res.json({ ok: true });
 });
 

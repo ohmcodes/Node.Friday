@@ -1,18 +1,21 @@
-// Generate the maintainer console secrets:  node deploy/admin-setup.js
-// Nothing is saved: paste the two lines into .env, add the secret to your authenticator app, restart Friyay.
-import { randomToken, newTotpSecret, totpUri } from '../server/libs/security.js';
-import { qrText } from '../server/functions/admin-qr.js';
+// Maintainer console helper.
+//   node deploy/admin-setup.js            print a new ADMIN_KEY for .env (the authenticator is set up on /admin)
+//   node deploy/admin-setup.js --reset    lost the authenticator: forget it, so /admin shows a new QR code
+import { randomToken } from '../server/libs/security.js';
+import { openDb } from '../server/libs/db.js';
+import { resetSecret } from '../server/functions/admin-totp.js';
 
-const secret = newTotpSecret();
-console.log(`
+if (process.argv.includes('--reset')) {
+  openDb();
+  resetSecret();
+  console.log('Authenticator removed. Open /admin, enter ADMIN_KEY and scan the new QR code now.');
+} else {
+  console.log(`
 Add to .env (keep private, never commit):
 
 ADMIN_KEY=${randomToken(36)}
-ADMIN_TOTP_SECRET=${secret}
 
-Authenticator app: scan this, or add a time-based account with the secret above.
-
-${qrText(totpUri(secret, 'maintainer', 'Friyay Admin'))}
-
-Then restart Friyay and open <BASE_URL>/admin
+Then restart Friyay, open <BASE_URL>/admin, enter the key and scan the QR code it shows.
+Do this right away: until then, the key alone is enough to set up the authenticator.
 `);
+}

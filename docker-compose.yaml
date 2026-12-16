@@ -1,6 +1,8 @@
 services:
   friday:
     build: .
+    # Rebuild on every "up", so new npm packages and code are never left out of an old image (cached layers keep it quick).
+    pull_policy: build
     image: friday:latest
     restart: unless-stopped
     ports:

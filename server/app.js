@@ -10,7 +10,6 @@ import authRoutes from './routes/auth.js';
 import { claudeRoutes } from './functions/claude-page.js';
 import { shareRoutes } from './functions/share.js';
 import adminRoutes from './routes/admin.js';
-import { adminSetupNotice } from './functions/admin-qr.js';
 import { wireAutomations, wireWebhooks } from './functions/automations.js';
 import { startScheduler } from './functions/scheduler.js';
 
@@ -79,7 +78,5 @@ export async function start() {
   await new Promise((r) => server.listen(config.port, r));
   startScheduler();
   console.log(`Friyay running on ${config.baseUrl}`);
-  const notice = adminSetupNotice();
-  if (notice) console.log(notice);
   return server;
 }

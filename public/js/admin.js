@@ -13,19 +13,64 @@ const when = (t) => (t ? ago(t) : 'never');
 const table = (head, rows) => h('div', { class: 'card', style: { padding: 0, overflow: 'auto' } }, h('table', null, h('thead', null, h('tr', null, head.map((c) => h('th', null, c)))), h('tbody', null, rows.map((r) => h('tr', null, r.map((c) => h('td', null, c)))))));
 const fileLink = (f) => h('a', { href: `/api/admin/attachments/${f.id}`, target: '_blank', rel: 'noopener' }, f.filename);
 
+/** QR code (rows of 0/1 from the server) plus the same key as text, for apps that cannot scan. */
+function qrView({ secret, qr }) {
+  const ns = 'http://www.w3.org/2000/svg', size = qr.length + 8;
+  const svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+  for (const [k, v] of Object.entries({ viewBox: `0 0 ${size} ${size}`, width: 240, height: 240, role: 'img', 'aria-label': 'QR code for your authenticator app' })) svg.setAttribute(k, v);
+  svg.style.cssText = 'background:#fff;border-radius:8px;align-self:center';
+  path.setAttribute('d', qr.flatMap((line, y) => [...line].map((c, x) => (c === '1' ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join(''));
+  svg.append(path);
+  return [svg, h('div', { class: 'small muted' }, 'Or enter this setup key by hand (time-based):'), h('code', { style: { wordBreak: 'break-all', userSelect: 'all' } }, secret)];
+}
+const codeInput = () => h('input', { inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: '6-digit code' });
+const onEnter = (fn) => (e) => e.key === 'Enter' && fn();
+const screen = (...kids) => mount(root, h('div', { class: 'card col', style: { maxWidth: '420px', margin: '10vh auto', gap: '12px' } }, h('h1', null, 'Friyay! admin'), ...kids));
+
 function login() {
-  const key = h('input', { type: 'password', autocomplete: 'off' }), code = h('input', { inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: '6-digit code' }), err = h('div', { class: 'err' });
-  const submit = async () => { try { await call('POST', '/login', { key: key.value, code: code.value }); await home(); } catch (e) { err.textContent = e.message; } };
-  code.addEventListener('keydown', (e) => e.key === 'Enter' && submit());
-  mount(root, h('div', { class: 'card col', style: { maxWidth: '420px', margin: '10vh auto', gap: '12px' } }, h('h1', null, 'Friyay! admin'), field('Deploy key', key), field('Authenticator code', code), h('div', { class: 'small muted' }, 'The code comes from your authenticator app. To add the account there, scan the QR code in the server log, or enter ADMIN_TOTP_SECRET from .env as a time-based setup key.'), err, h('button', { class: 'btn primary', onclick: submit }, 'Sign in')));
+  const key = h('input', { type: 'password', autocomplete: 'off' }), code = codeInput(), err = h('div', { class: 'err' });
+  const submit = async () => {
+    try {
+      const r = await call('POST', '/login', { key: key.value, code: code.value });
+      if (r.setup) return setup(key.value, r.setup);
+      await home();
+    } catch (e) { err.textContent = e.message; }
+  };
+  key.addEventListener('keydown', onEnter(submit)); code.addEventListener('keydown', onEnter(submit));
+  screen(field('Deploy key', key), field('Authenticator code', code), h('div', { class: 'small muted' }, 'First time? Leave the code empty to get the QR code.'), err, h('button', { class: 'btn primary', onclick: submit }, 'Sign in'));
   key.focus();
 }
+
+function setup(key, data) {
+  const code = codeInput(), err = h('div', { class: 'err' });
+  const submit = async () => { try { await call('POST', '/login', { key, code: code.value }); await home(); } catch (e) { err.textContent = e.message; } };
+  code.addEventListener('keydown', onEnter(submit));
+  screen(h('p', null, 'One-time setup: scan this with your authenticator app, then enter the code it shows.'), ...qrView(data), field('Authenticator code', code), err, h('button', { class: 'btn primary', onclick: submit }, 'Confirm and sign in'));
+  code.focus();
+}
+
+/** Move 2FA to another device: prove the current one, scan on the new one, confirm with its code. */
+const moveDevice = () => modal((box, close) => {
+  const step = (text, extra, label, action) => {
+    const code = codeInput(), go = () => run(() => action(code.value));
+    code.addEventListener('keydown', onEnter(go));
+    mount(box, h('h2', null, 'Move 2FA to another device'), h('p', null, text), ...extra, field('Authenticator code', code),
+      h('div', { class: 'row' }, h('div', { class: 'spacer' }), h('button', { class: 'btn', onclick: close }, 'Cancel'), h('button', { class: 'btn primary', onclick: go }, label)));
+    code.focus();
+  };
+  step('Enter a code from the device you use now.', [], 'Show QR code', async (current) => {
+    const { setup: data } = await call('POST', '/totp/move', { code: current });
+    step('Scan this with the new device, then enter the code it shows. The old device stops working after that.', qrView(data), 'Switch device', async (next) => {
+      await call('POST', '/totp/confirm', { code: next }); close(); toast('Authenticator moved');
+    });
+  });
+});
 
 async function home(q = '') {
   const [o, { users }] = await Promise.all([call('GET', '/overview'), call('GET', `/users?q=${encodeURIComponent(q)}`)]);
   const search = h('input', { placeholder: 'Search name or email, then Enter', value: q, onkeydown: (e) => e.key === 'Enter' && run(() => home(e.target.value)) });
   mount(root,
-    h('div', { class: 'row' }, h('h1', { class: 'grow' }, 'Friyay! admin'), h('button', { class: 'btn', onclick: () => run(async () => { await call('POST', '/logout'); login(); }) }, 'Sign out')),
+    h('div', { class: 'row' }, h('h1', { class: 'grow' }, 'Friyay! admin'), h('button', { class: 'btn', onclick: moveDevice }, 'Move 2FA'), h('button', { class: 'btn', onclick: () => run(async () => { await call('POST', '/logout'); login(); }) }, 'Sign out')),
     h('p', null, `${o.users} users (${o.signups24h} new today, ${o.banned} banned) · ${o.workspaces} workspaces · ${o.uploads} uploads, ${mb(o.uploadBytes)}`),
     search,
     table(['User', 'Joined', 'Last seen', 'Uploads', 'Today (files / messages / tasks)', 'Flags', ''], users.map((u) => [

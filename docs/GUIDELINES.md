@@ -60,6 +60,7 @@ Add to this file whenever a non-obvious decision is made. Newest at the bottom o
 
 ## Public-server decisions
 - **Admin is not a role.** It has its own key, TOTP and cookie so that no bug in workspace roles can grant it. View-as sets a second cookie that only works beside the admin cookie, and writes are refused in one place (`app.js`, plus the WebSocket hub).
+- **Admin TOTP is enrolled on the page**, trusting whoever holds `ADMIN_KEY` first, so deploying needs no secret copying. After that the sealed database value wins over `.env`, moving needs a current code, and an unreadable value fails closed instead of reopening setup.
 - **Sign-up counters live in SQLite**, hashed by address, so restarts do not reset limits.
 - **task.md sync is one way** and keyed by title path (`issues.custom.src`). Only a change in the file moves a task, so work done in Friyay is not overwritten.
 - **Repository fetching talks to one host only** (`GITHUB_API_URL`): no user-supplied URL is ever requested. Local folders are read by the browser, never by the server.

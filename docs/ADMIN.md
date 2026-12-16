@@ -3,19 +3,19 @@
 ## Maintainer console (`/admin`)
 
 It is not a user role. It needs a **deploy key** and a **one-time code** from your authenticator app, so a stolen
-user account cannot reach it. It stays off until both values are set.
+user account cannot reach it. It stays off until `ADMIN_KEY` is set.
 
-1. `node deploy/admin-setup.js` prints `ADMIN_KEY` and `ADMIN_TOTP_SECRET`.
-2. Put both lines in `.env` (never commit them) and add the secret to your authenticator app.
-3. Restart Friyay and open `<BASE_URL>/admin`.
+1. `node deploy/admin-setup.js` prints an `ADMIN_KEY`. Put it in `.env` (never commit it) and restart Friyay.
+2. Open `<BASE_URL>/admin`, enter the key and leave the code empty. A QR code appears.
+3. Scan it with your authenticator app and enter the 6-digit code. The QR code is not shown again.
 
-**QR code:** until your first successful admin sign-in, the server prints a QR code to its log at every start
-(Docker: `docker compose logs friday`). Scan it with the authenticator app. Anyone who can read the log before then can
-copy your second factor; if that may have happened, generate a new secret. `node deploy/admin-setup.js` shows a QR too.
+**Do this right after deploying.** Until step 3, the key alone is enough to enrol an authenticator.
 
-Without the QR: in the authenticator app choose "enter a setup key", paste `ADMIN_TOTP_SECRET`, type
-"time based". The secret must be base32 (A-Z and 2-7), so use the script; an `openssl rand` string will not work.
-Each server reads its own `.env`, so set this on the server you are signing in to.
+- **New phone:** sign in, press **Move 2FA**, enter a code from the old device, scan with the new one and enter its code.
+- **Lost phone:** `node deploy/admin-setup.js --reset` (Docker: `docker compose exec friday node deploy/admin-setup.js --reset`), then repeat steps 2 and 3.
+
+The secret is kept in the database, encrypted with `APP_SECRET`. `ADMIN_TOTP_SECRET` is optional and only used as the
+starting value; once a device is enrolled, changing it does nothing.
 
 | You can | Notes |
 |---|---|
