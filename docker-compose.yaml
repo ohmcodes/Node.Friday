@@ -9,6 +9,8 @@ services:
       - path: .env
         required: false
     environment:
+      # PORT in .env picks the outside port only; inside the container the app always listens on 3023.
+      PORT: 3023
       BASE_URL: ${BASE_URL:-http://localhost:3023}
       APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env (long random string)}
     volumes:
