@@ -38,6 +38,7 @@
       "desktop/**",
       "server/**",
       "server.js",
+      "CHANGELOG.md",
       "public/**",
       "mcp/**",
       "package.json",

@@ -29,6 +29,9 @@ Tests: `npm test`.
 
 Without SMTP/Twilio configured, emails and texts are written to `data/outbox/` so everything works offline.
 
+## Landing page
+`/welcome` is the public page, with links to create an account or sign in. Signed-out visitors to `/` land there (the desktop and Android apps go straight to sign-in). Set `CONTACT_EMAIL` in `.env` to choose where the contact form is delivered.
+
 ## Connect Claude Desktop
 1. In Friday: **Settings → Claude & API → Create token**.
 2. Add the MCP server (see `docs/CLAUDE_INTEGRATION.md`).

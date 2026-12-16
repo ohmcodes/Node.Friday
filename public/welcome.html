@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" data-mode="dark" data-accent="violet" data-theme="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Friday: one workspace for game studios and web teams</title>
+  <meta name="description" content="Tasks, boards, storyboards and team chat in one self-hostable workspace, with Claude built in.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238b5cf6'/%3E%3Cpath d='M10 9h12v3.5H14v3h7v3.5h-7V24h-4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <script>
+    // Same saved light/dark choice as the app, applied before first paint.
+    try {
+      var t = JSON.parse(localStorage.getItem('friday.theme') || '{}');
+      document.documentElement.dataset.mode = t.mode === 'light' || t.mode === 'dark' ? t.mode : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#main"><span class="mark" aria-hidden="true">◆</span> Friday</a>
+      <nav id="menu" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="actions">
+        <button id="mode" class="icon-btn" type="button" aria-label="Switch between light and dark">◐</button>
+        <a class="link signin" href="/#/login">Sign in</a>
+        <a class="btn solid sm" href="/#/register" data-signup>Create account</a>
+        <button id="burger" class="icon-btn" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">For game studios and web teams</p>
+        <h1>Plan, sketch, talk and ship <span class="grad">in one place</span></h1>
+        <p class="lead">Friday brings tasks, infinite boards, storyboards and team chat together, with Claude working inside your workspace.</p>
+        <div class="cta">
+          <a class="btn solid" href="/#/register" data-signup>Create your account</a>
+          <a class="btn ghost" href="#features">See what it does</a>
+        </div>
+        <p class="note" id="signup-note" hidden></p>
+
+        <div class="preview" aria-hidden="true">
+          <div class="preview-bar"><i></i><i></i><i></i><span>Sprint 4 · Vertical slice</span></div>
+          <div class="preview-cols">
+            <div><h4>Greybox</h4><p class="chip">Arena layout <b>M</b></p><p class="chip">Camera rig <b>S</b></p></div>
+            <div><h4>Production</h4><p class="chip hot">Boss fight phase 2 <b>L</b></p><p class="chip">Inventory UI <b>M</b></p></div>
+            <div><h4>Polish</h4><p class="chip">Hit feedback <b>S</b></p></div>
+            <div><h4>Shipped</h4><p class="chip done">Save system <b>L</b></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">About</p>
+          <h2>Less tab juggling, more building</h2>
+        </div>
+        <div>
+          <p>Small teams often split their work across a tracker, a whiteboard, a chat app and a folder of documents. Friday keeps them together, so a flowchart step can become a task and a task can be discussed right where it lives.</p>
+          <p>It runs as a web app, a Windows desktop app or in Docker, and it is open source under the MIT license, so you can host it yourself.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <p class="eyebrow">Features</p>
+        <h2>Everything the studio touches</h2>
+        <div class="grid">
+          <article class="card"><h3>Work management</h3><p>Sprints, milestones, roadmap, kanban, calendar and timeline, with estimates, blockers, subtasks and automations.</p></article>
+          <article class="card"><h3>Boards and storyboards</h3><p>Whiteboard, flowchart, storyboard, mind map and level flow, with live cursors, templates and animatic playback.</p></article>
+          <article class="card"><h3>Team chat</h3><p>Channels, direct messages, threads, reactions, mentions and task links that unfurl.</p></article>
+          <article class="card"><h3>Game studio tools</h3><p>Asset pipeline, build log, bug intake from engines, and templates for design docs and release checklists.</p></article>
+          <article class="card"><h3>Claude built in</h3><p>Connect Claude Desktop or Claude Code, or use the in-app panel with your own API key.</p></article>
+          <article class="card"><h3>Plugins and imports</h3><p>Plugins for Unity, Unreal, Blender and the web. Import from Trello, Jira, ClickUp, Asana, Linear and more.</p></article>
+          <article class="card"><h3>Docs and files</h3><p>Paste screenshots, drop videos and files, comment in threads and tag teammates.</p></article>
+          <article class="card"><h3>Notifications</h3><p>In-app, email, text and Discord, with per-event preferences.</p></article>
+          <article class="card"><h3>Make it yours</h3><p>Light and dark modes, accent colors and named themes, saved to your account.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <p class="eyebrow">Getting started</p>
+        <h2>Three steps to your first sprint</h2>
+        <ol class="steps">
+          <li><h3>Create an account</h3><p>Sign up and name your studio workspace.</p></li>
+          <li><h3>Start a project</h3><p>Pick a game, web or art preset, or import what you already have.</p></li>
+          <li><h3>Invite the team</h3><p>Add owners, admins, members or read-only guests.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Security</p>
+          <h2>Your studio's work stays yours</h2>
+        </div>
+        <ul class="ticks">
+          <li>Two-factor sign-in with an authenticator app, text codes or recovery codes</li>
+          <li>Passwords stored only as salted scrypt hashes</li>
+          <li>Role-based access, audit log and rate limits</li>
+          <li>Sign out on every device from your settings</li>
+          <li>Self-hosting keeps the database and uploads on your own server</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <div class="wrap narrow">
+        <p class="eyebrow">Changelog</p>
+        <h2>What's new</h2>
+        <div id="log" class="card log" tabindex="0"><p class="note">Loading the changelog…</p></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap narrow">
+        <p class="eyebrow">FAQ</p>
+        <h2>Common questions</h2>
+        <details><summary>Do I need a Claude API key?</summary><p>No. Everything except the in-app Claude panel works without one. To use the panel, add your own key in Settings. Claude Desktop and Claude Code connect with a Friday access token.</p></details>
+        <details><summary>Can I host it myself?</summary><p>Yes. Friday needs Node 22.13 or newer, and a Dockerfile and compose file are included.</p></details>
+        <details><summary>Can I bring my existing tasks?</summary><p>Yes. Import from Trello, ClickUp, Jira, Asana, Linear, Monday, Notion and Plane, Miro boards as sticky notes, and Slack channels.</p></details>
+        <details><summary>I didn't get the verification email.</summary><p>Check your spam folder, then try to sign in: you can request a new link from that screen. If it still doesn't arrive, contact us below.</p></details>
+        <details><summary>Can people without an account see my boards?</summary><p>Only if the workspace owner allows sharing and someone creates a read-only link for that board.</p></details>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Contact us</p>
+          <h2>Questions, bugs or ideas?</h2>
+          <p>Send us a message and we'll reply by email. Please leave out passwords and keys.</p>
+          <p><a href="https://github.com/ohmcodes/Node.Friday/issues" rel="noopener" target="_blank">Or open an issue on GitHub ↗</a></p>
+        </div>
+        <form id="contact-form" class="card">
+          <label>Name <input name="name" autocomplete="name" maxlength="80" required></label>
+          <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>Topic
+            <select name="topic">
+              <option value="question">Question</option>
+              <option value="bug">Bug report</option>
+              <option value="account">Account or data request</option>
+              <option value="feedback">Feedback</option>
+            </select>
+          </label>
+          <label>Message <textarea name="message" rows="5" minlength="10" maxlength="4000" required></textarea></label>
+          <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div id="captcha"></div>
+          <button class="btn solid" type="submit">Send message</button>
+          <p id="contact-status" class="status" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="legal">
+      <div class="wrap narrow">
+        <p class="eyebrow">The fine print</p>
+        <h2>Privacy and terms</h2>
+        <details id="privacy"><summary>Privacy</summary>
+          <p><b>What is stored:</b> your name, email, optional phone number, a password hash, and the content you and your team create, including uploads and activity records.</p>
+          <p><b>Cookies and browser storage:</b> a sign-in cookie and your theme preference. Friday adds no advertising or analytics trackers.</p>
+          <p><b>Other services:</b> only when the feature is set up or used: an email provider, Twilio for texts, Discord, GitHub, Anthropic when you use the Claude panel, and Cloudflare Turnstile for the sign-up check.</p>
+          <p><b>Your data:</b> the person running this server can access it for support and moderation. To ask for a copy or for deletion, use the contact form.</p>
+        </details>
+        <details id="terms"><summary>Terms of use</summary>
+          <p>Use Friday lawfully, keep your sign-in details to yourself, and only upload content you have the right to share.</p>
+          <p>Accounts that abuse the service or other people may be suspended or removed.</p>
+          <p>The software is provided as is, without warranty. Keep your own copies of anything you can't afford to lose.</p>
+        </details>
+        <details><summary>License</summary>
+          <p>Friday is released under the MIT license. <a href="https://github.com/ohmcodes/Node.Friday/blob/main/LICENSE" rel="noopener" target="_blank">Read the license ↗</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>Ready when your team is</h2>
+        <a class="btn solid" href="/#/register" data-signup>Create your account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <div class="brand"><span class="mark" aria-hidden="true">◆</span> Friday</div>
+        <p>One workspace for game studios and web teams.</p>
+      </div>
+      <div><h4>Product</h4><a href="#features">Features</a><a href="#changelog">Changelog</a><a href="/#/register" data-signup>Create account</a><a href="/#/login">Sign in</a></div>
+      <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="https://github.com/ohmcodes/Node.Friday" rel="noopener" target="_blank">GitHub</a><a href="https://github.com/ohmcodes/Node.Friday/blob/main/docs/USER_GUIDE.md" rel="noopener" target="_blank">User guide</a></div>
+      <div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact us</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
+    </div>
+    <div class="wrap legal-line">© <span id="year">2026</span> ohmcodes · MIT licensed</div>
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

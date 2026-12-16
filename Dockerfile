@@ -9,7 +9,7 @@ FROM node:24-alpine
 ENV NODE_ENV=production PORT=3023 DB_PATH=/data/friday.db UPLOAD_DIR=/data/uploads OUTBOX_DIR=/data/outbox
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY package.json server.js ./
+COPY package.json server.js CHANGELOG.md ./
 COPY server ./server
 COPY public ./public
 COPY mcp ./mcp

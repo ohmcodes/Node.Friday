@@ -75,3 +75,6 @@ own changes (auto-layout is not undoable).
 ## Desktop and Android apps
 Desktop: tray icon > **Server…** to use a hosted Friday or this computer. Android: enter your server address on first
 start; change it from the back button on the first screen. The Android app has no push notifications.
+
+## Landing page and contact form
+Open `/welcome` to read about Friday, see what changed, create an account or send a message with the contact form. The ◐ button switches light and dark, and the app uses the same choice.

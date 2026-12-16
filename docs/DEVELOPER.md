@@ -48,3 +48,6 @@ Schema is created idempotently in `server/libs/db.js`. For a new column on an ex
 `npm run apk` builds `dist/Friday.apk` with the Android SDK and Android Studio's JDK (no Gradle). It is debug signed; for a
 release set `APK_KEYSTORE` and `APK_KEYSTORE_PASS`, and raise `versionCode` in `android/app/AndroidManifest.xml`.
 `npm run dist` builds the Windows installer.
+
+## Landing page
+`public/welcome.html`, `public/css/landing.css` and `public/js/landing.js`; endpoints in `server/routes/_site.js` (`GET /api/changelog`, `POST /api/contact`); tests in `test/site.test.js`. The privacy and terms text is in `welcome.html`: update it when what the server stores or sends changes.

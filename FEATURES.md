@@ -69,5 +69,9 @@ Legend: ✅ done & tested · 🧪 written, not runnable on the dev machine · �
 - ✅ Share a board by read-only link (anyone with the link, or public), no account needed
 - ✅ Board undo/redo, Shift+drag multi-select, move / duplicate / delete together
 
+## Landing page
+- ✅ `/welcome`: about, features, security, live changelog, FAQ, privacy, terms; light/dark; works on phones
+- ✅ Contact form, mailed to `CONTACT_EMAIL` (rate limited, honeypot, optional CAPTCHA)
+
 ## Theming
 - ✅ Light/dark/system, 8 accent presets + custom color, 8 named themes, saved to the account

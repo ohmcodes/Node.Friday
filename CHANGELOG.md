@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Landing page** at `/welcome`: about, features, security, changelog, FAQ, contact form, privacy and terms, light and dark; signed-out visitors to `/` are sent there
 - **Public sign-up:** rate and volume limits, honeypot, disposable-mail block, invite-only/closed modes, storage and workspace caps, `Secure` cookies on HTTPS
 - **Email verification fixed:** `REQUIRE_EMAIL_VERIFY` is now enforced everywhere; "check your email" and resend screens; password reset also verifies; hand-copied invite links no longer count as verified
 - **Maintainer console** at `/admin` (deploy key + 2FA): inspect users, read-only view-as, delete files, ban, delete

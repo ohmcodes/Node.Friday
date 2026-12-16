@@ -32,6 +32,8 @@ export const config = {
     pass: e.SMTP_PASS || '',
     from: e.SMTP_FROM || 'Friday <no-reply@friday.local>',
   },
+  // Where the landing page's contact form is delivered. Never sent to the browser.
+  contactEmail: e.CONTACT_EMAIL || (String(e.SMTP_USER || '').includes('@') ? e.SMTP_USER : ''),
   twilioApiBase: e.TWILIO_API_BASE || 'https://api.twilio.com',
   // Workspaces without their own account: send their notifications through ours?
   notifyUseServerSmtp: (e.NOTIFY_USE_SERVER_SMTP || 'true') === 'true',

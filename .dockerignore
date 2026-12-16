@@ -11,6 +11,9 @@ test
 *.md
 .env
 
+# shown on the landing page
+!CHANGELOG.md
+
 # served by /claude.md
 !.claude/skills
 !plugins/python

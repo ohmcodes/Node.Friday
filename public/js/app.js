@@ -181,6 +181,8 @@ window.addEventListener('hashchange', () => $('.side')?.classList.remove('open')
 (async function boot() {
   await loadSession();
   if (state.user) { applyTheme(state.user.prefs?.theme || {}); wireRealtime(); }
+  // A signed-out visitor to the bare address gets the landing page; the desktop and Android apps go straight to sign-in.
+  if (!location.hash && !state.user && location.pathname === '/' && !/Electron|; wv\)/.test(navigator.userAgent)) return location.replace('/welcome');
   if (!location.hash) location.hash = state.user ? '#/' : '#/login';
   route();
 })();
