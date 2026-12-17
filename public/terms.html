@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-mode="dark" data-accent="violet" data-theme="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms of Service | Friyay!</title>
+  <meta name="description" content="The terms for using this Friyay server.">
+  <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <script>
+    try {
+      var t = JSON.parse(localStorage.getItem('friday.theme') || '{}');
+      document.documentElement.dataset.mode = t.mode === 'light' || t.mode === 'dark' ? t.mode : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="/#main"><img class="mark" src="/img/logo.svg" alt="" width="26" height="26"> Friyay!</a>
+      <div class="actions" style="margin-left:auto"><a class="link" href="/portal">Open the app</a></div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div class="wrap narrow prose">
+        <p class="eyebrow">Legal</p>
+        <h1>Terms of Service</h1>
+        <p class="note">Last updated: 16 December 2026</p>
+        <p>These terms apply when you use this Friyay server. "We" means the person or team running it. By creating an account or using the service you agree to them.</p>
+        <h2>Your account</h2>
+        <p>Give accurate details, keep your sign-in details to yourself and tell us if you think someone else has used your account. You are responsible for what happens under it. You must be at least 13 years old, or older where your local law requires it.</p>
+        <h2>Your content</h2>
+        <p>What you and your team create or upload stays yours. You allow us to store, copy and show it only as needed to run the service. Only upload content you have the right to share.</p>
+        <h2>Acceptable use</h2>
+        <p>Do not break the law, harass others, upload malware or illegal material, send spam, try to get into accounts or data that are not yours, or overload or attack the service.</p>
+        <h2>Workspaces</h2>
+        <p>Workspace owners and admins control who is in their workspace and can see and remove its content.</p>
+        <h2>Third-party services</h2>
+        <p>Features such as Claude, Discord and GitHub are run by others and follow their own terms.</p>
+        <h2>Suspension and ending</h2>
+        <p>We may suspend or remove accounts or content that break these terms or put the service or other people at risk. You can stop using the service at any time and ask us to delete your account.</p>
+        <h2>No warranty and limit of liability</h2>
+        <p>The service is provided as is and as available, without warranty of any kind. It may change, stop or lose data, so keep your own copies of anything you cannot afford to lose. As far as the law allows, we are not liable for indirect or consequential losses.</p>
+        <h2>Changes</h2>
+        <p>We may update these terms. The date above shows the latest version, and using the service after a change means you accept it.</p>
+        <h2>The software</h2>
+        <p>Friyay itself is open source under the <a href="https://github.com/ohmcodes/Node.Friyay/blob/main/LICENSE" rel="noopener" target="_blank">MIT license</a>.</p>
+        <h2>Questions</h2>
+        <p>Use the <a href="/#contact">contact form</a> or our <a href="https://discord.gg/EPaVUcANm2" rel="noopener" target="_blank">Discord server</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap legal-line">
+      <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/#contact">Contact us</a> · <a href="https://discord.gg/EPaVUcANm2" rel="noopener" target="_blank">Discord</a> · <a href="https://github.com/ohmcodes/Node.Friyay/issues/new?template=feedback.yml" rel="noopener" target="_blank">Feedback</a>
+    </div>
+  </footer>
+</body>
+</html>

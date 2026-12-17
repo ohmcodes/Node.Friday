@@ -32,6 +32,13 @@ test('landing page and changelog are public', async () => {
   assert.match(log.data.markdown, /# Changelog/);
 });
 
+test('terms and privacy are public, and apps can reach the contact form', async () => {
+  const c = ctx.client();
+  assert.match((await c.get('/terms')).data, /<h1>Terms of Service<\/h1>/);
+  assert.match((await c.get('/privacy')).data, /<h1>Privacy Policy<\/h1>/);
+  assert.match((await c.get('/')).data, /!location\.hash && \/Electron/);
+});
+
 test('contact form mails the maintainer, escaped, with the sender as reply-to', async () => {
   config.contactEmail = 'owner@example.org';
   const r = await ctx.client().post('/api/contact', msg);

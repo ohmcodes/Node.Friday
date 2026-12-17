@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/css/landing.css">
   <script>
     // Links such as /#/verify/… and the desktop and Android apps still open "/": hand them to the app.
-    if (location.hash.indexOf('#/') === 0 || /Electron|; wv\)/.test(navigator.userAgent)) location.replace('/portal' + location.hash);
+    if (location.hash.indexOf('#/') === 0 || (!location.hash && /Electron|; wv\)/.test(navigator.userAgent))) location.replace('/portal' + location.hash);
   </script>
   <script>
     // Same saved light/dark choice as the app, applied before first paint.
@@ -167,7 +167,7 @@
           <p class="eyebrow">Contact us</p>
           <h2>Questions, bugs or ideas?</h2>
           <p>Send us a message and we'll reply by email. Please leave out passwords and keys.</p>
-          <p><a href="https://github.com/ohmcodes/Node.Friyay/issues" rel="noopener" target="_blank">Or open an issue on GitHub ↗</a></p>
+          <p><a href="https://discord.gg/EPaVUcANm2" rel="noopener" target="_blank">Chat with us on Discord ↗</a><br><a href="https://github.com/ohmcodes/Node.Friyay/issues/new?template=feedback.yml" rel="noopener" target="_blank">Give feedback on GitHub ↗</a></p>
         </div>
         <form id="contact-form" class="card">
           <label>Name <input name="name" autocomplete="name" maxlength="80" required></label>
@@ -193,6 +193,7 @@
       <div class="wrap narrow">
         <p class="eyebrow">The fine print</p>
         <h2>Privacy and terms</h2>
+        <p>In short below. Read the full <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.</p>
         <details id="privacy"><summary>Privacy</summary>
           <p><b>What is stored:</b> your name, email, optional phone number, a password hash, and the content you and your team create, including uploads and activity records.</p>
           <p><b>Cookies and browser storage:</b> a sign-in cookie and your theme preference. Friyay adds no advertising or analytics trackers.</p>
@@ -225,8 +226,8 @@
         <p>One workspace for game studios and web teams.</p>
       </div>
       <div><h4>Product</h4><a href="#features">Features</a><a href="#changelog">Changelog</a><a href="/portal#/register" data-signup>Create account</a><a href="/portal#/login">Sign in</a></div>
-      <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="https://github.com/ohmcodes/Node.Friyay" rel="noopener" target="_blank">GitHub</a><a href="https://github.com/ohmcodes/Node.Friyay/blob/main/docs/USER_GUIDE.md" rel="noopener" target="_blank">User guide</a></div>
-      <div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact us</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
+      <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="https://github.com/ohmcodes/Node.Friyay" rel="noopener" target="_blank">GitHub</a><a href="https://github.com/ohmcodes/Node.Friyay/blob/main/docs/USER_GUIDE.md" rel="noopener" target="_blank">User guide</a><a href="https://discord.gg/EPaVUcANm2" rel="noopener" target="_blank">Discord</a><a href="https://github.com/ohmcodes/Node.Friyay/issues/new?template=feedback.yml" rel="noopener" target="_blank">Feedback</a></div>
+      <div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact us</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></div>
     </div>
     <div class="wrap legal-line">© <span id="year">2026</span> ohmcodes · MIT licensed</div>
   </footer>

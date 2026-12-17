@@ -78,3 +78,6 @@ start; change it from the back button on the first screen. The Android app has n
 
 ## Landing page and contact form
 Open the site address to read about Friyay, see what changed, create an account or send a message with the contact form. The app itself is at `/portal`. The ◐ button switches light and dark, and the app uses the same choice.
+
+## Help, feedback and legal
+The app sidebar and sign-in screens link to **Contact us**, **[Discord](https://discord.gg/EPaVUcANm2)**, **Feedback** (a GitHub issue form, which is public), **Terms** (`/terms`) and **Privacy** (`/privacy`).

@@ -72,6 +72,7 @@ Legend: ✅ done & tested · 🧪 written, not runnable on the dev machine · �
 
 ## Landing page
 - ✅ `/` (app at `/portal`, console at `/admin`): about, features, security, live changelog, FAQ, privacy, terms; light/dark; works on phones
+- ✅ Terms of Service and Privacy Policy pages; Discord, contact and GitHub feedback links on the site and in the app
 - ✅ Contact form, mailed to `CONTACT_EMAIL` (rate limited, honeypot, optional CAPTCHA)
 
 ## Theming

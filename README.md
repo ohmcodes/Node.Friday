@@ -10,6 +10,8 @@ Runs as a **web app**, a **Windows desktop app** (Electron), or in **Docker**. P
 | --- | --- | --- |
 | ![Boss fight flowchart](public/img/screen-board.png) | ![Team chat](public/img/screen-chat.png) | ![Dashboard](public/img/screen-dashboard.png) |
 
+[Discord](https://discord.gg/EPaVUcANm2) · [Give feedback](https://github.com/ohmcodes/Node.Friyay/issues/new?template=feedback.yml)
+
 ## Highlights
 - **Work management:** custom statuses (game presets: Concept → Greybox → Production → Polish → QA → Shipped), cycles/sprints, milestones, roadmap/timeline/calendar/kanban/list, difficulty (XS–XL) + story points + estimates, time tracking, blockers, subtasks, automations, webhooks.
 - **Game-studio layer:** asset pipeline tracker, build/playtest log, bug intake from engines (screenshot + log + scene + platform), GDD/tech-spec/art-bible/level-design/release-checklist templates.

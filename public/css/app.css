@@ -31,6 +31,7 @@ tr.click:hover { background: var(--surface2); cursor: pointer; }
 .side .brand { font-weight: 800; font-size: 18px; color: var(--accent); padding: 6px 8px 10px; letter-spacing: .3px; }
 .side .nav { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--text); cursor: pointer; }
 .side .nav:hover { background: var(--surface2); text-decoration: none; } .side .nav.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.help-links { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 10px; } .help-links a { color: var(--muted); }
 .side .sec { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 12px 10px 2px; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar { height: 48px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; gap: 10px; flex: none; background: var(--bg2); }

@@ -50,4 +50,4 @@ release set `APK_KEYSTORE` and `APK_KEYSTORE_PASS`, and raise `versionCode` in `
 `npm run dist` builds the Windows installer.
 
 ## Landing page
-`public/welcome.html`, `public/css/landing.css` and `public/js/landing.js`; endpoints in `server/routes/_site.js` (`GET /api/changelog`, `POST /api/contact`); tests in `test/site.test.js`. The privacy and terms text is in `welcome.html`: update it when what the server stores or sends changes.
+`public/welcome.html`, `public/css/landing.css` and `public/js/landing.js`; endpoints in `server/routes/_site.js` (`GET /api/changelog`, `POST /api/contact`); tests in `test/site.test.js`. The privacy and terms text is in `public/privacy.html` and `public/terms.html`, with a short version in `welcome.html`: update them when what the server stores or sends changes. In-app links are in `public/js/links.js`; the feedback form is `.github/ISSUE_TEMPLATE/feedback.yml`.

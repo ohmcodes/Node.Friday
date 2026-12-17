@@ -1,6 +1,7 @@
 import { h, mount, toast, modal, $, avatar, ago, clear } from './ui.js';
 import { api, connectWs, onWs, subscribe } from './api.js';
 import { applyTheme } from './theme.js';
+import { helpLinks } from './links.js';
 import { state, loadSession, setWorkspace, refreshProjects } from './state.js';
 
 const root = document.getElementById('app');
@@ -76,7 +77,7 @@ export function buildShell() {
     navItem('🧭', 'Boards', '/boards'), navItem('📄', 'Docs', '/docs'),
     h('div', { class: 'sec' }, 'Projects'), ...projects,
     h('a', { class: 'nav', href: '#', onclick: (e) => { e.preventDefault(); newProject(); } }, h('span', null, '＋'), 'New project'),
-    h('div', { class: 'spacer' }), navItem('⚙️', 'Settings', '/settings'));
+    h('div', { class: 'spacer' }), navItem('⚙️', 'Settings', '/settings'), helpLinks());
   const topbar = h('div', { class: 'topbar' },
     h('button', { class: 'btn menu-btn', title: 'Menu', 'aria-label': 'Menu', onclick: () => side.classList.toggle('open') }, '☰'),
     h('button', { class: 'btn', onclick: openPalette, title: 'Ctrl+K' }, '🔍 Search…  ', h('span', { class: 'muted small' }, 'Ctrl+K')),

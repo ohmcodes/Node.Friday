@@ -97,6 +97,11 @@ textarea { resize: vertical; }
 :root[data-mode="light"] .status { color: #047857; }
 .status.err, :root[data-mode="light"] .status.err { color: #e11d48; }
 
+.prose h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
+.prose h2 { font-size: 1.25rem; margin-top: 1.8em; }
+.prose p, .prose li { color: var(--muted); }
+.prose a, .legal-line a { color: var(--accent); }
+
 .band { text-align: center; }
 .band h2 { margin-bottom: 24px; }
 

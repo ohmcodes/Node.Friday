@@ -1,0 +1,39 @@
+name: Feedback
+description: Share an idea, a problem or anything else about Friyay
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the feedback. This issue is public, so leave out passwords, keys and personal details.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Idea or feature request
+        - Bug
+        - Something confusing
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What happened, or what would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (bugs only)
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+  - type: input
+    id: where
+    attributes:
+      label: Where are you using Friyay?
+      placeholder: e.g. web in Chrome, Windows app, Android app, self-hosted

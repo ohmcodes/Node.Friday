@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-mode="dark" data-accent="violet" data-theme="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy | Friyay!</title>
+  <meta name="description" content="What this Friyay server stores, why, and who it is shared with.">
+  <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <script>
+    try {
+      var t = JSON.parse(localStorage.getItem('friday.theme') || '{}');
+      document.documentElement.dataset.mode = t.mode === 'light' || t.mode === 'dark' ? t.mode : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="/#main"><img class="mark" src="/img/logo.svg" alt="" width="26" height="26"> Friyay!</a>
+      <div class="actions" style="margin-left:auto"><a class="link" href="/portal">Open the app</a></div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div class="wrap narrow prose">
+        <p class="eyebrow">Legal</p>
+        <h1>Privacy Policy</h1>
+        <p class="note">Last updated: 16 December 2026</p>
+        <p>This policy covers this Friyay server. "We" means the person or team running it, who decides how your data is handled.</p>
+        <h2>What we store</h2>
+        <ul>
+          <li><b>Account:</b> name, email, optional phone number, password hash and two-factor settings.</li>
+          <li><b>Content:</b> what you and your team create or upload, such as tasks, boards, documents, messages and files.</li>
+          <li><b>Records:</b> activity history, and IP addresses in security, audit and sign-up logs.</li>
+          <li><b>Contact form:</b> your name, email and message, sent to us by email.</li>
+        </ul>
+        <h2>Why we store it</h2>
+        <p>To run the service, sign you in, send the notifications you choose, and prevent abuse. We do not sell your data and Friyay adds no advertising or analytics trackers.</p>
+        <h2>Cookies and browser storage</h2>
+        <p>A sign-in cookie that lasts up to 14 days, plus your theme and last workspace saved in your browser.</p>
+        <h2>Who it is shared with</h2>
+        <p>Your workspace members see the workspace's content, and anyone with a read-only share link sees that board. Other services receive data only when the feature is set up or used: an email provider, Twilio for texts, Discord, GitHub, webhooks a workspace adds, Anthropic when you use the Claude panel, and Cloudflare Turnstile for the sign-up check. We may also disclose data when the law requires it.</p>
+        <h2>Who can see it</h2>
+        <p>The people running this server can access stored data for support, security and moderation.</p>
+        <h2>How long we keep it</h2>
+        <p>Until it is deleted or your account is removed. Deleted data can remain in backups and logs for a while longer.</p>
+        <h2>Your choices</h2>
+        <p>You can edit your profile and notification settings in the app. To ask for a copy, a correction or deletion of your data, use the <a href="/#contact">contact form</a> or our <a href="https://discord.gg/EPaVUcANm2" rel="noopener" target="_blank">Discord server</a>. Please do not post personal details in public channels.</p>
+        <h2>Changes</h2>
+        <p>We may update this policy. The date above shows the latest version.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap legal-line">
+      <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/#contact">Contact us</a> · <a href="https://discord.gg/EPaVUcANm2" rel="noopener" target="_blank">Discord</a> · <a href="https://github.com/ohmcodes/Node.Friyay/issues/new?template=feedback.yml" rel="noopener" target="_blank">Feedback</a>
+    </div>
+  </footer>
+</body>
+</html>

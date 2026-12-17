@@ -1,9 +1,10 @@
 import { h, mount, field } from '../js/ui.js';
 import { api } from '../js/api.js';
 import { state } from '../js/state.js';
+import { helpLinks } from '../js/links.js';
 
 const done = () => { location.hash = '#/'; location.reload(); };
-const shell = (title, ...kids) => h('div', { class: 'auth' }, h('div', { class: 'card col', style: { gap: '12px' } }, h('h1', null, h('img', { src: '/img/logo.svg', alt: '', width: 30, height: 30, style: { verticalAlign: 'middle', marginRight: '8px' } }), 'Friyay!'), h('div', { class: 'muted' }, title), ...kids, /Electron|; wv\)/.test(navigator.userAgent) ? null : h('a', { class: 'small muted', href: '/' }, '← About Friyay')));
+const shell = (title, ...kids) => h('div', { class: 'auth' }, h('div', { class: 'card col', style: { gap: '12px' } }, h('h1', null, h('img', { src: '/img/logo.svg', alt: '', width: 30, height: 30, style: { verticalAlign: 'middle', marginRight: '8px' } }), 'Friyay!'), h('div', { class: 'muted' }, title), ...kids, /Electron|; wv\)/.test(navigator.userAgent) ? null : h('a', { class: 'small muted', href: '/' }, '← About Friyay'), helpLinks()));
 
 /** Cloudflare Turnstile widget, only when the server has keys for it. */
 function captcha(sitekey) {
@@ -75,6 +76,7 @@ export async function render(root, { kind, token }) {
     };
     const human = captcha(cfg.captchaSiteKey);
     mount(root, shell(kind === 'invite' ? 'You were invited — create your account' : 'Create your account', field('Name', name), field('Email', email), field('Password', pw), kind === 'register' ? field('Studio / workspace name', wsn) : null, trap, human.el, err,
+      h('div', { class: 'small muted' }, 'By creating an account you agree to the ', h('a', { href: '/terms' }, 'Terms of Service'), ' and ', h('a', { href: '/privacy' }, 'Privacy Policy'), '.'),
       h('button', { class: 'btn primary', onclick: submit }, 'Create account'), loginLink));
   } else if (kind === 'verify') {
     mount(root, shell('Verifying your email…'));
